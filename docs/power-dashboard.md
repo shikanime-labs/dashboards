@@ -25,10 +25,10 @@ Added in #97, shipped in v0.4.44 (the tag manifests pins):
   `avg_over_time(sum(rate(node_rapl_package_joules_total[5m]))[$__range:1m])`
   plus `avg_over_time(sum(node_hwmon_power_watt{...})[$__range:1m])`.
 - **Fleet energy (window)** (unit `kWh`): energy consumed over the
-  selected range:
-  `(sum(increase(node_rapl_package_joules_total[$__range])) + integrate(sum(node_hwmon_power_watt{...})[$__range:1m])) / 3600000`.
-  The RAPL half is a counter increase in joules; the GPU half is the
-  integrated watt series; the division converts joules to kWh.
+  selected range: `sum(increase(node_rapl_package_joules_total[$__range]))`
+  plus `integrate(sum(node_hwmon_power_watt{...})[$__range:1m])`, divided
+  by 3600000 to convert joules to kWh. The RAPL half is a counter
+  increase in joules; the GPU half is the integrated watt series.
 
 The two live totals beside them are
 `sum(rate(node_rapl_package_joules_total[$__rate_interval]))` (Fleet
