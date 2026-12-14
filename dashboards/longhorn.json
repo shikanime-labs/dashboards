@@ -1691,7 +1691,7 @@
     },
     {
       "type": "stat",
-      "description": "Backup snapshots whose last attempt ended in error. Longhorn retries them on the next scheduled run.",
+      "description": "Backup snapshots whose last attempt ended in error (longhorn_backup_state 4). Longhorn retries them on the next scheduled run.",
       "id": 29,
       "title": "Backups in error",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -1711,7 +1711,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(max by (volume, backup) (longhorn_backup_state{volume=~\"$volume\"} == 2)) or vector(0)",
+          "expr": "count(max by (volume, backup) (longhorn_backup_state{volume=~\"$volume\"} == 4)) or vector(0)",
           "instant": true,
           "legendFormat": "backups in error",
           "range": false,
