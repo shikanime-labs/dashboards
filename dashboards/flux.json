@@ -135,7 +135,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\"} unless gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", ready=\"True\"}) or vector(0)",
+          "expr": "count(max by (customresource_kind, exported_namespace, name) (gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\"} unless gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", ready=\"True\"})) or vector(0)",
           "instant": true,
           "legendFormat": "reconcilers not ready",
           "range": false,
@@ -158,7 +158,7 @@
     },
     {
       "type": "stat",
-      "description": "Git, Helm, OCI and Bucket sources and HelmCharts whose Ready condition is not True. They are listed in the Sources table.",
+      "description": "Git, Helm, OCI and Bucket sources and HelmCharts whose Ready condition is False or Unknown. Sources that never wrote a status are left out and read unknown in the Sources table.",
       "id": 3,
       "title": "Sources not ready",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -178,7 +178,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\"} unless gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=\"True\"}) or vector(0)",
+          "expr": "count(max by (customresource_kind, exported_namespace, name) (gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=~\".+\"} unless gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=\"True\"})) or vector(0)",
           "instant": true,
           "legendFormat": "sources not ready",
           "range": false,
@@ -221,7 +221,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(gotk_resource_info{suspended=\"true\", exported_namespace=~\"$namespace\"}) or vector(0)",
+          "expr": "count(max by (exported_namespace, name) (gotk_resource_info{suspended=\"true\", exported_namespace=~\"$namespace\"})) or vector(0)",
           "instant": true,
           "legendFormat": "suspended objects",
           "range": false,
@@ -308,7 +308,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\"}",
+          "expr": "max by (customresource_kind, exported_namespace, name, ready, suspended, revision, source_name, chart_name) (gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\"})",
           "format": "table",
           "instant": true,
           "range": false,
@@ -736,7 +736,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\"}",
+          "expr": "max by (customresource_kind, exported_namespace, name, ready, suspended, revision, url) (gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\"})",
           "format": "table",
           "instant": true,
           "range": false,
