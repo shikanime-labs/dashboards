@@ -1129,7 +1129,7 @@
       "type": "timeseries",
       "description": "p99 of gufo_request_queue_seconds_bucket - time from request arrival until a session admits it, including cache preparation; requests that end before admission are not counted. Sustained 300s+ means demand exceeds admitted slots, not a fault.",
       "id": 141,
-      "title": "Longest queue wait",
+      "title": "Queue wait (p99)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 70 },
       "options": {
@@ -1179,7 +1179,7 @@
       "type": "timeseries",
       "description": "gufo_shared_state_preemptions_total - requests stopped to free shared session state. Rising while p99 wait is high is capacity, not errors.",
       "id": 142,
-      "title": "Requests that gave up waiting",
+      "title": "Shared-state preemptions",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 70 },
       "options": {
