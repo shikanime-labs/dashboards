@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "preload": false,
   "timepicker": {},
   "editable": true,
@@ -8,14 +8,50 @@
   "weekStart": "",
   "liveNow": false,
   "uid": "power",
-  "description": "Fleet power usage: CPU package and DRAM watts from the node_exporter RAPL collector, GPU/APU watts from the amdgpu hwmon interface, and fleet totals across the NixOS hosts.",
+  "description": "Fleet power use: CPU package and core watts from the node_exporter RAPL collector, GPU watts from the amdgpu hwmon interface, and fleet totals across the NixOS hosts.",
   "schemaVersion": 42,
   "fiscalYearStartMonth": 0,
-  "title": "Power Usage",
+  "title": "Power",
   "timezone": "browser",
-  "time": { "from": "now-6h", "to": "now" },
-  "tags": ["shikanime", "power", "prometheus", "energy"],
+  "time": { "from": "now-24h", "to": "now" },
+  "tags": ["shikanime", "power", "energy"],
   "links": [
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Dashboards",
+      "tooltip": "Open another fleet dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["shikanime"]
+    },
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Cluster",
+      "tooltip": "Open a Kubernetes, node or VictoriaMetrics dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["vm-k8s-stack"]
+    },
+    {
+      "url": "",
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Databases",
+      "tooltip": "Open the CloudNativePG dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["cloudnativepg"]
+    },
     {
       "url": "https://github.com/prometheus/node_exporter/blob/master/docs/TOPLEVEL.md",
       "asDropdown": false,
@@ -24,8 +60,8 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "node_exporter docs",
-      "tooltip": "",
+      "title": "Docs",
+      "tooltip": "Upstream documentation",
       "type": "link"
     },
     {
@@ -36,8 +72,8 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Fleet host profiles",
-      "tooltip": "",
+      "title": "Manifests",
+      "tooltip": "Where this is deployed from",
       "type": "link"
     },
     {
@@ -48,28 +84,11 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Dashboard source",
-      "tooltip": "View the dashboard JSON source on GitHub",
+      "title": "Source",
+      "tooltip": "JSON of this dashboard",
       "type": "link"
     }
   ],
-  "templating": {
-    "list": [
-      {
-        "name": "datasource",
-        "type": "datasource",
-        "current": {},
-        "hide": 2,
-        "includeAll": false,
-        "label": "Datasource",
-        "multi": false,
-        "options": [],
-        "query": "prometheus",
-        "refresh": 1,
-        "regex": ""
-      }
-    ]
-  },
   "annotations": {
     "list": [
       {
@@ -83,19 +102,40 @@
       }
     ]
   },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "hide": 2,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "current": {
+          "selected": true,
+          "text": "VictoriaMetrics",
+          "value": "VictoriaMetrics"
+        }
+      }
+    ]
+  },
   "panels": [
     {
       "type": "row",
       "collapsed": false,
       "id": 1,
       "panels": [],
-      "title": "Overview",
+      "title": "Summary",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
     },
     {
       "type": "stat",
       "id": 2,
-      "title": "Fleet total CPU power",
+      "title": "CPU power",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "options": {
@@ -140,7 +180,7 @@
     {
       "type": "stat",
       "id": 3,
-      "title": "Fleet total GPU power",
+      "title": "GPU power",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "options": {
@@ -186,7 +226,7 @@
       "type": "stat",
       "description": "Time-averaged CPU package plus GPU power over the selected time range.",
       "id": 9,
-      "title": "Fleet avg power (window)",
+      "title": "Average power",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "options": {
@@ -232,7 +272,7 @@
       "type": "stat",
       "description": "Energy consumed over the selected time range: CPU from the RAPL joule counter, GPU integrated from hwmon watts.",
       "id": 10,
-      "title": "Fleet energy (window)",
+      "title": "Energy used",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "options": {
@@ -269,7 +309,7 @@
             "mode": "absolute",
             "steps": [{ "color": "green", "value": null }]
           },
-          "unit": "kWh"
+          "unit": "kwatth"
         },
         "overrides": []
       }
@@ -285,17 +325,17 @@
     {
       "type": "timeseries",
       "id": 5,
-      "title": "CPU package power by node (watts)",
+      "title": "CPU package power by node",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
       "options": {
         "legend": {
-          "calcs": ["mean", "max"],
+          "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
       "targets": [
         {
@@ -317,9 +357,11 @@
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 30,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -340,26 +382,27 @@
     },
     {
       "type": "timeseries",
+      "description": "Watts drawn by the CPU cores alone, from the RAPL core counters. The rest of the package draw is cache, memory controller and integrated graphics.",
       "id": 6,
-      "title": "CPU DRAM power by node (watts)",
+      "title": "CPU core power by node",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
       "options": {
         "legend": {
-          "calcs": ["mean", "max"],
+          "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (instance) (rate(node_rapl_dram_joules_total[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(node_rapl_core_joules_total[$__rate_interval]))",
           "instant": false,
-          "legendFormat": "{{instance}} dram",
+          "legendFormat": "{{instance}}",
           "range": true,
           "refId": "A"
         }
@@ -373,9 +416,11 @@
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 30,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -406,17 +451,17 @@
       "type": "timeseries",
       "description": "amdgpu hwmon power (Strix Halo APU). Empty on hosts without the amdgpu driver.",
       "id": 8,
-      "title": "GPU power by node (watts)",
+      "title": "GPU power by node",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 15 },
       "options": {
         "legend": {
-          "calcs": ["mean", "max"],
+          "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
       "targets": [
         {
@@ -438,7 +483,9 @@
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
             "fillOpacity": 10,
             "gradientMode": "none",
