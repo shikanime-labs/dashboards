@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "preload": false,
   "timepicker": {},
   "editable": true,
@@ -98,6 +98,24 @@
           "text": "VictoriaLogs",
           "value": "VictoriaLogs"
         }
+      },
+      {
+        "name": "day",
+        "type": "query",
+        "definition": "label_values(halogen_serve_head_off_fraction, day)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "UTC day",
+        "options": [],
+        "query": "label_values(halogen_serve_head_off_fraction, day)",
+        "refresh": 1,
+        "sort": 2,
+        "current": {
+          "selected": true,
+          "text": "2026-12-25",
+          "value": "2026-12-25"
+        },
+        "datasource": { "type": "prometheus", "uid": "${datasource}" }
       }
     ]
   },
@@ -1291,6 +1309,57 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 145,
+      "title": "Head-off",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 94 }
+    },
+    {
+      "type": "bargauge",
+      "id": 146,
+      "pluginVersion": "12.4.2",
+      "title": "Head-off fraction per UTC hour",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 95 },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": { "titleSize": 13, "valueSize": 13 }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "halogen_serve_head_off_fraction{day=\"$day\"}",
+          "legendFormat": "{{hour}}:00",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "red", "value": 0.5 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
     }
   ]
 }
