@@ -7,41 +7,41 @@
   "graphTooltip": 1,
   "weekStart": "",
   "liveNow": false,
-  "uid": "halogen-flash-monitoring",
-  "description": "Prompt and generation throughput, request concurrency, per-phase latency, token counters and KV cache pressure of the Halogen Flash inference engine.",
+  "uid": "gufo-monitoring",
+  "description": "Prompt and generation throughput, request concurrency, per-phase latency, token counters and session memory of the Gufo inference engine.",
   "schemaVersion": 42,
   "fiscalYearStartMonth": 0,
-  "title": "Halogen Flash",
+  "title": "Gufo",
   "timezone": "browser",
   "time": { "from": "now-3h", "to": "now" },
-  "tags": ["shikanime", "halogen", "halogen-flash", "inference", "llm"],
+  "tags": ["shikanime", "gufo", "inference", "llm"],
   "links": [
     {
-      "url": "https://github.com/shikanime-labs/manifests/tree/main/apps/halogen-flash",
+      "url": "https://github.com/shikanime-labs/manifests/tree/main/apps/gufo",
       "asDropdown": false,
       "icon": "external link",
       "includeVars": false,
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Halogen Flash manifests",
+      "title": "Gufo manifests",
       "tooltip": "",
       "type": "link"
     },
     {
-      "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+      "url": "https://github.com/gufo-org/gufo/blob/main/docs/server/operations.md",
       "asDropdown": false,
       "icon": "doc",
       "includeVars": false,
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "llama.cpp server docs",
+      "title": "Gufo server docs",
       "tooltip": "",
       "type": "link"
     },
     {
-      "url": "https://github.com/shikanime-labs/dashboards/blob/main/dashboards/halogen-flash.json",
+      "url": "https://github.com/shikanime-labs/dashboards/blob/main/dashboards/gufo.json",
       "asDropdown": false,
       "icon": "external link",
       "includeVars": false,
@@ -106,7 +106,7 @@
       "type": "row",
       "id": 100,
       "panels": [],
-      "title": "halogen-flash",
+      "title": "gufo",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
     },
     {
@@ -132,7 +132,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum(llamacpp:prompt_tokens_seconds) * on() group_left() (sum(llamacpp:requests_processing) \u003e bool 0)",
+          "expr": "sum(llamacpp:prompt_tokens_seconds{job=\"gufo\"}) * on() group_left() (sum(llamacpp:requests_processing{job=\"gufo\"}) \u003e bool 0)",
           "legendFormat": "Prompt throughput",
           "range": true,
           "refId": "A"
@@ -174,7 +174,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum(llamacpp:predicted_tokens_seconds) * on() group_left() (sum(llamacpp:requests_processing) \u003e bool 0)",
+          "expr": "sum(llamacpp:predicted_tokens_seconds{job=\"gufo\"}) * on() group_left() (sum(llamacpp:requests_processing{job=\"gufo\"}) \u003e bool 0)",
           "legendFormat": "Generation throughput",
           "range": true,
           "refId": "A"
@@ -195,7 +195,7 @@
     },
     {
       "type": "stat",
-      "description": "Share of the halogen KV pool in use.",
+      "description": "Prompt and generated tokens in flight, over sessions times context.",
       "id": 130,
       "pluginVersion": "12.4.2",
       "title": "KV Cache Usage",
@@ -216,7 +216,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "max(llamacpp:kv_cache_usage_ratio)",
+          "expr": "max(llamacpp:kv_cache_usage_ratio{job=\"gufo\"})",
           "legendFormat": "Prompt throughput",
           "range": true,
           "refId": "A"
@@ -245,7 +245,7 @@
     },
     {
       "type": "stat",
-      "description": "Requests the halogen-flash server is processing right now.",
+      "description": "Requests the Gufo server is processing right now.",
       "id": 12,
       "pluginVersion": "12.4.2",
       "title": "Active Requests",
@@ -266,7 +266,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum(llamacpp:requests_processing)",
+          "expr": "sum(llamacpp:requests_processing{job=\"gufo\"})",
           "legendFormat": "Active requests",
           "range": true,
           "refId": "A"
@@ -307,7 +307,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:requests_deferred",
+          "expr": "llamacpp:requests_deferred{job=\"gufo\"}",
           "legendFormat": "Deferred requests",
           "range": true,
           "refId": "A"
@@ -350,7 +350,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (instance) (llamacpp:prompt_tokens_seconds)",
+          "expr": "sum by (instance) (llamacpp:prompt_tokens_seconds{job=\"gufo\"})",
           "legendFormat": "Prompt",
           "range": true,
           "refId": "A"
@@ -413,7 +413,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (instance) (llamacpp:predicted_tokens_seconds)",
+          "expr": "sum by (instance) (llamacpp:predicted_tokens_seconds{job=\"gufo\"})",
           "legendFormat": "Generation",
           "range": true,
           "refId": "B"
@@ -476,7 +476,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "1000 * sum(rate(llamacpp:prompt_seconds_total[$__rate_interval])) / sum(clamp_min(rate(llamacpp:prompt_tokens_total[$__rate_interval]), 1e-9))",
+          "expr": "1000 * sum(rate(llamacpp:prompt_seconds_total{job=\"gufo\"}[$__rate_interval])) / sum(clamp_min(rate(llamacpp:prompt_tokens_total{job=\"gufo\"}[$__rate_interval]), 1e-9))",
           "legendFormat": "Prompt",
           "range": true,
           "refId": "A"
@@ -484,7 +484,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total[$__rate_interval]), 1e-9)",
+          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total{job=\"gufo\"}[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total{job=\"gufo\"}[$__rate_interval]), 1e-9)",
           "legendFormat": "Generation",
           "range": true,
           "refId": "B"
@@ -536,7 +536,7 @@
     },
     {
       "type": "timeseries",
-      "description": "Requests the halogen-flash server is processing right now.",
+      "description": "Requests the Gufo server is processing right now.",
       "id": 110,
       "pluginVersion": "12.4.2",
       "title": "Active Requests",
@@ -555,7 +555,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum(llamacpp:requests_processing)",
+          "expr": "sum(llamacpp:requests_processing{job=\"gufo\"})",
           "legendFormat": "Requests processing",
           "range": true,
           "refId": "A"
@@ -617,7 +617,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:requests_deferred",
+          "expr": "llamacpp:requests_deferred{job=\"gufo\"}",
           "legendFormat": "Deferred requests",
           "range": true,
           "refId": "A"
@@ -691,7 +691,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "1000 * sum(rate(llamacpp:prompt_seconds_total[$__rate_interval])) / sum(clamp_min(rate(llamacpp:prompt_tokens_total[$__rate_interval]), 1e-9))",
+          "expr": "1000 * sum(rate(llamacpp:prompt_seconds_total{job=\"gufo\"}[$__rate_interval])) / sum(clamp_min(rate(llamacpp:prompt_tokens_total{job=\"gufo\"}[$__rate_interval]), 1e-9))",
           "legendFormat": "Prompt latency/token",
           "range": true,
           "refId": "A"
@@ -754,7 +754,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total[$__rate_interval]), 1e-9)",
+          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total{job=\"gufo\"}[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total{job=\"gufo\"}[$__rate_interval]), 1e-9)",
           "legendFormat": "Generation latency/token",
           "range": true,
           "refId": "A"
@@ -798,10 +798,10 @@
     },
     {
       "type": "timeseries",
-      "description": "Milliseconds per input (prompt) token. Prompt processing is compute-bound; expect lower values on nodes with faster memory bandwidth.",
+      "description": "gufo_shared_state_bytes - session state the configured sessions share when they do not all fit at full context. When every request fits at full context this stays at zero.",
       "id": 131,
       "pluginVersion": "12.4.2",
-      "title": "KV Cache Tokens",
+      "title": "Shared session state",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 44 },
       "options": {
@@ -817,8 +817,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:kv_cache_tokens",
-          "legendFormat": "Prompt latency/token",
+          "expr": "gufo_shared_state_bytes",
+          "legendFormat": "{{ pod }}",
           "range": true,
           "refId": "A"
         }
@@ -830,7 +830,7 @@
             "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
-            "axisLabel": "ms/token",
+            "axisLabel": "bytes",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "barWidthFactor": 0.6,
@@ -854,7 +854,7 @@
             "mode": "absolute",
             "steps": [{ "color": "green", "value": 0 }]
           },
-          "unit": "short"
+          "unit": "bytes"
         },
         "overrides": []
       }
@@ -888,7 +888,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:prompt_tokens_total",
+          "expr": "llamacpp:prompt_tokens_total{job=\"gufo\"}",
           "legendFormat": "prompt_tokens_total",
           "range": true,
           "refId": "A"
@@ -951,7 +951,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:tokens_predicted_total",
+          "expr": "llamacpp:tokens_predicted_total{job=\"gufo\"}",
           "legendFormat": "tokens_predicted_total",
           "range": true,
           "refId": "A"
@@ -1014,7 +1014,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:prompt_seconds_total",
+          "expr": "llamacpp:prompt_seconds_total{job=\"gufo\"}",
           "legendFormat": "prompt_seconds_total",
           "range": true,
           "refId": "A"
@@ -1077,7 +1077,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "llamacpp:tokens_predicted_seconds_total",
+          "expr": "llamacpp:tokens_predicted_seconds_total{job=\"gufo\"}",
           "legendFormat": "tokens_predicted_seconds_total",
           "range": true,
           "refId": "A"
@@ -1127,9 +1127,9 @@
     },
     {
       "type": "timeseries",
-      "description": "halogen:queue_wait_longest_seconds - seconds the oldest waiting request has been queued. Sustained 300s+ means demand exceeds admitted slots, not a fault.",
+      "description": "p99 of gufo_request_queue_seconds_bucket - time from request arrival until a session admits it, including cache preparation; requests that end before admission are not counted. Sustained 300s+ means demand exceeds admitted slots, not a fault.",
       "id": 141,
-      "title": "Longest queue wait",
+      "title": "Queue wait (p99)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 70 },
       "options": {
@@ -1144,8 +1144,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "halogen:queue_wait_longest_seconds",
-          "legendFormat": "longest wait",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(gufo_request_queue_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p99 wait",
           "range": true,
           "refId": "A"
         }
@@ -1177,9 +1177,9 @@
     },
     {
       "type": "timeseries",
-      "description": "halogen:queue_gave_up_total - clients that left the queue after 180s. Rising while longest wait is high is capacity, not errors.",
+      "description": "gufo_shared_state_preemptions_total - requests stopped to free shared session state. Rising while p99 wait is high is capacity, not errors.",
       "id": 142,
-      "title": "Requests that gave up waiting",
+      "title": "Shared-state preemptions",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 70 },
       "options": {
@@ -1194,8 +1194,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "increase(halogen:queue_gave_up_total[$__rate_interval])",
-          "legendFormat": "gave up",
+          "expr": "increase(gufo_shared_state_preemptions_total[$__rate_interval])",
+          "legendFormat": "preempted",
           "range": true,
           "refId": "A"
         }
@@ -1223,9 +1223,9 @@
     },
     {
       "type": "timeseries",
-      "description": "halogen:gpu_queues_evicted_seconds_total - seconds the driver held the engine's GPU queues evicted because the host moved memory the GPU maps; every in-flight request stalls for them. This is the host-memory stall (manifests#3079) as a metric: burst to hundreds of seconds under pressure, near zero on a quiet node.",
+      "description": "gufo_device_lost_total - confirmed GPU context losses. Each increment is a lost GPU context; on this deployment any loss above zero needs attention.",
       "id": 143,
-      "title": "GPU queues evicted",
+      "title": "GPU context losses",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 78 },
       "options": {
@@ -1240,8 +1240,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "halogen:gpu_queues_evicted_seconds_total",
-          "legendFormat": "{{ instance }}",
+          "expr": "gufo_device_lost_total",
+          "legendFormat": "{{ pod }}",
           "range": true,
           "refId": "A"
         }
@@ -1263,19 +1263,19 @@
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": 0 },
-              { "color": "red", "value": 120 }
+              { "color": "red", "value": 1 }
             ]
           },
-          "unit": "s"
+          "unit": "short"
         },
         "overrides": []
       }
     },
     {
       "type": "logs",
-      "description": "The engine prints 'host memory left for everything else' once per startup: the real budget of the node, not free(1) - which counts the locked weights as reclaimable and overstates by about 62 GiB.",
+      "description": "Log lines about memory: requests waiting for session memory, cache memory given back to the host, buffers the kernel refused to pin, and lost GPUs.",
       "id": 144,
-      "title": "Node budget from the engine log",
+      "title": "Memory events from the engine log",
       "datasource": {
         "type": "victoriametrics-logs-datasource",
         "uid": "${logs}"
@@ -1287,7 +1287,7 @@
             "type": "victoriametrics-logs-datasource",
             "uid": "${logs}"
           },
-          "expr": "{kubernetes.pod_name=~\"halogen-flash-.*\"} \"host memory left for everything else\"",
+          "expr": "{kubernetes.pod_name=~\"gufo-.*\"} (\"state_wait\" OR \"host_pressure_release\" OR \"cannot pin host memory\" OR \"device_lost\")",
           "refId": "A"
         }
       ]
