@@ -669,8 +669,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "time() - max(deriver_metrics_last_success_timestamp_seconds{job=\"honcho\"})",
-          "legendFormat": "age",
+          "expr": "time() - deriver_metrics_last_success_timestamp_seconds{job=\"honcho\"}",
+          "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
         }
