@@ -14,7 +14,9 @@ dashboard from this repo by tag; app manifests carry only the
 
 - `uid`: kebab-case, stable across edits (URLs reference it)
 - `tags`: include `shikanime` plus topic-specific tags
-- `editable: true`, `graphTooltip: 1`
+- `editable: true`, `graphTooltip: 1`, `refresh: 1m`, last 24 hours
+- Rows, panel sizes and links follow the dashboard layout in
+  [AGENTS.md](AGENTS.md#dashboard-layout)
 - Datasource via a `datasource` template variable, never a hardcoded uid
 
 ## Workflow
