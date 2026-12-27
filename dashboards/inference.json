@@ -1604,7 +1604,7 @@
     },
     {
       "type": "timeseries",
-      "description": "Prompt processing speed per server over time. Flat at zero means idle, not broken.",
+      "description": "Prompt tokens each server reads per second, without those reused from the cache.",
       "id": 124,
       "title": "Prompt throughput",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -1622,7 +1622,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (job, pod) (llamacpp:prompt_tokens_seconds{job=~\"$engine\"})",
+          "expr": "sum by (job, pod) (rate(llamacpp:prompt_tokens_total{job=~\"$engine\"}[$__rate_interval]))",
           "legendFormat": "{{job}} {{pod}}",
           "range": true,
           "refId": "A"
@@ -1666,7 +1666,7 @@
     },
     {
       "type": "timeseries",
-      "description": "Generation speed per server over time. The number users experience as response fluency.",
+      "description": "Output tokens each server writes per second, over all its requests.",
       "id": 126,
       "title": "Generation throughput",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -1684,7 +1684,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (job, pod) (llamacpp:predicted_tokens_seconds{job=~\"$engine\"})",
+          "expr": "sum by (job, pod) (rate(llamacpp:tokens_predicted_total{job=~\"$engine\"}[$__rate_interval]))",
           "legendFormat": "{{job}} {{pod}}",
           "range": true,
           "refId": "A"
@@ -1925,11 +1925,351 @@
     },
     {
       "type": "timeseries",
+      "description": "Output tokens per second of writing time in one session: the speed that one reader sees, without the wait.",
+      "id": 150,
+      "title": "Output speed per answer",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 102 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(gufo_slot_generated_tokens_total[$__rate_interval])) / (sum by (pod) (rate(gufo_slot_decode_seconds_total[$__rate_interval])) \u003e 0)",
+          "legendFormat": "{{pod}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": 0 }]
+          },
+          "unit": "suffix: tok/s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "From the request's arrival to its first output token, with the wait in the queue.",
+      "id": 153,
+      "title": "Time to first token",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 102 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.5, sum by (le, pod) (rate(gufo_time_to_first_token_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{pod}} p50",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (le, pod) (rate(gufo_time_to_first_token_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{pod}} p95",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": 0 }]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Time from a request's arrival until a session takes it, with cache preparation; requests that end before are not counted. Above 300 s, demand exceeds the sessions, and some clients give up.",
+      "id": 141,
+      "title": "Queue wait",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 110 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.5, sum by (le, pod) (rate(gufo_request_queue_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{pod}} p50",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.99, sum by (le, pod) (rate(gufo_request_queue_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{pod}} p99",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "red", "value": 300 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Share of prompt tokens taken from the cache instead of read again. Long chats should stay above 90%.",
+      "id": 151,
+      "title": "Prompt cache reuse",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 110 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(llamacpp:prompt_tokens_cached_total{job=\"gufo\"}[$__rate_interval])) / (sum by (pod) (rate(llamacpp:prompt_tokens_cached_total{job=\"gufo\"}[$__rate_interval])) + sum by (pod) (rate(llamacpp:prompt_tokens_total{job=\"gufo\"}[$__rate_interval])) \u003e 0)",
+          "legendFormat": "{{pod}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": 0 }]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Saved prompts deleted from the disk cache to make room, without outdated copies. Used ones being deleted means the cache is too small.",
+      "id": 152,
+      "title": "Prompt cache evictions",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "${logs}"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 118 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${logs}"
+          },
+          "expr": "{kubernetes.pod_name=~\"gufo-.*\"} \"event=disk_entry_evicted\" \"superseded=0\" \"reused=1\" | stats by (kubernetes.pod_name) count() evictions",
+          "legendFormat": "{{kubernetes.pod_name}} used",
+          "queryType": "statsRange",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "${logs}"
+          },
+          "expr": "{kubernetes.pod_name=~\"gufo-.*\"} \"event=disk_entry_evicted\" \"superseded=0\" \"reused=0\" | stats by (kubernetes.pod_name) count() evictions",
+          "legendFormat": "{{kubernetes.pod_name}} never used",
+          "queryType": "statsRange",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": 0 }]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
       "description": "Prompt and generated tokens in flight, over sessions times context.",
       "id": 130,
       "title": "KV cache usage",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 102 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 118 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
@@ -1987,11 +2327,11 @@
     },
     {
       "type": "timeseries",
-      "description": "p99 of gufo_request_queue_seconds_bucket - time from request arrival until a session admits it, including cache preparation; requests that end before admission are not counted. Sustained 300s+ means demand exceeds admitted slots, not a fault.",
-      "id": 141,
-      "title": "Queue wait p99",
+      "description": "Share of drafted tokens that the model accepted. A drop makes answers slower.",
+      "id": 154,
+      "title": "Draft acceptance",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 102 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 126 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
@@ -2005,8 +2345,8 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(gufo_request_queue_seconds_bucket[$__rate_interval])))",
-          "legendFormat": "p99 wait",
+          "expr": "sum by (pod) (rate(gufo_slot_draft_accepted_tokens_total[$__rate_interval])) / (sum by (pod) (rate(gufo_slot_draft_tokens_total[$__rate_interval])) \u003e 0)",
+          "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
         }
@@ -2037,14 +2377,12 @@
             "stacking": { "group": "A", "mode": "none" },
             "thresholdsStyle": { "mode": "off" }
           },
+          "max": 1,
           "thresholds": {
             "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": 0 },
-              { "color": "red", "value": 300 }
-            ]
+            "steps": [{ "color": "green", "value": 0 }]
           },
-          "unit": "s"
+          "unit": "percentunit"
         },
         "overrides": []
       }
@@ -2055,7 +2393,7 @@
       "id": 142,
       "title": "Request preemptions",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 110 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 126 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
@@ -2116,7 +2454,7 @@
       "id": 143,
       "title": "GPU context losses",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 110 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 134 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
@@ -2183,7 +2521,7 @@
         "type": "victoriametrics-logs-datasource",
         "uid": "${logs}"
       },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 118 },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 142 },
       "targets": [
         {
           "datasource": {
