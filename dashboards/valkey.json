@@ -812,7 +812,7 @@
     },
     {
       "type": "state-timeline",
-      "description": "Which pod was primary, and when a pod was down. A swap of colours is a failover.",
+      "description": "Which pod was primary. A swap of colours is a failover. Red means Valkey stopped answering, and a gap that the whole pod was gone or not measured.",
       "id": 16,
       "title": "Role",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
