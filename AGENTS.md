@@ -36,8 +36,8 @@ Every dashboard follows the same layout, so that a reader knows where to look:
   line of panels fills the 24 columns. A one-line on/off timeline is 4
 - Titles are sentence case and name the statistic after the measure, as in
   `Duration p95`
-- Time series draw thin linear lines, or steps for counts of whole things, with a
-  table legend of last, mean and max
+- Time series draw thin linear lines, or steps for counts of whole things, with
+  a table legend of last, mean and max
 - Merge dashboards that describe one topic, and add a variable to tell its parts
   apart. Show a metric on one dashboard only
 - Leave out panels whose metric the fleet doesn't export
