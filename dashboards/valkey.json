@@ -325,7 +325,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}))",
+          "expr": "sum((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"acl.users|auth|hello|client.tracking|info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}))",
           "legendFormat": "",
           "range": true,
           "refId": "A"
@@ -466,7 +466,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "expr": "sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"acl.users|auth|hello|client.tracking|info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "legendFormat": "{{valkey}}",
           "range": true,
           "refId": "A"
@@ -525,7 +525,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_duration_seconds_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) / (sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e 0)",
+          "expr": "sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_duration_seconds_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"acl.users|auth|hello|client.tracking|info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) / (sum by (valkey) (label_replace((sum by (pod) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"acl.users|auth|hello|client.tracking|info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]))) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}), \"valkey\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e 0)",
           "legendFormat": "{{valkey}}",
           "range": true,
           "refId": "A"
@@ -584,7 +584,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "topk(10, sum by (cmd) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"})))",
+          "expr": "topk(10, sum by (cmd) (rate(redis_commands_total{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", cmd!~\"acl.users|auth|hello|client.tracking|info|config.get|latency.latest|latency.histogram|slowlog.get|slowlog.len|replconf|psync|ping|client.setname|client.setinfo\"}[$__rate_interval]) * on (pod) group_left max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"})))",
           "legendFormat": "{{cmd}}",
           "range": true,
           "refId": "A"
@@ -833,7 +833,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "(max by (pod) (redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"} == 0) + 2) or max by (pod) (redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"}) or max by (pod) (redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"}) * 0",
+          "expr": "max by (pod) ((redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"} == 0) + 2 or redis_instance_info{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\", role=\"master\"} or redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"} * 0)",
           "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
@@ -841,7 +841,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
+          "color": { "mode": "palette-classic" },
           "custom": {
             "fillOpacity": 80,
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
@@ -861,11 +861,7 @@
           ],
           "thresholds": {
             "mode": "absolute",
-            "steps": [
-              { "color": "blue", "value": null },
-              { "color": "green", "value": 1 },
-              { "color": "red", "value": 2 }
-            ]
+            "steps": [{ "color": "blue", "value": null }]
           }
         },
         "overrides": []
