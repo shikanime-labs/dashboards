@@ -178,7 +178,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "100 * sum(redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"}) / count(last_over_time(redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"}[1h]))",
+          "expr": "100 * (sum(redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"}) or vector(0)) / count(last_over_time(redis_up{job=\"shikanime-valkey/hyperspike-valkey\", pod=~\"$valkey-[0-9]+\"}[1h]))",
           "legendFormat": "",
           "range": true,
           "refId": "A"
@@ -203,7 +203,7 @@
     },
     {
       "type": "stat",
-      "description": "Valkeys that no pod serves as primary, so their app cannot write. A failover shows here briefly.",
+      "description": "Valkeys that no pod serves as primary, so their app cannot write. A failover shows here briefly. One whose pods have all been gone for over an hour no longer counts.",
       "id": 3,
       "title": "Without primary",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -346,7 +346,7 @@
     },
     {
       "type": "stat",
-      "description": "Commands per second that returned an error or were refused before running.",
+      "description": "Commands per second that returned an error or were refused before running, failed logins included.",
       "id": 6,
       "title": "Failed commands",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -625,7 +625,7 @@
     },
     {
       "type": "timeseries",
-      "description": "Commands that returned an error or were refused before running, such as writes sent to a replica. Lines appear only while some fail.",
+      "description": "Commands that returned an error or were refused before running, such as writes sent to a replica or logins with a wrong password. Lines appear only while some fail.",
       "id": 12,
       "title": "Failed commands by type",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
