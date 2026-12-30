@@ -1,0 +1,1716 @@
+{
+  "version": 2,
+  "preload": false,
+  "timepicker": {},
+  "editable": true,
+  "refresh": "1m",
+  "graphTooltip": 1,
+  "weekStart": "",
+  "liveNow": false,
+  "uid": "cloudnative-pg",
+  "description": "Postgres databases run by CloudNativePG: whether each one works, has a standby and a fresh backup, and has room on its disk.",
+  "schemaVersion": 42,
+  "fiscalYearStartMonth": 0,
+  "title": "Postgres databases",
+  "timezone": "browser",
+  "time": { "from": "now-24h", "to": "now" },
+  "tags": ["shikanime", "cloudnativepg", "database"],
+  "links": [
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Dashboards",
+      "tooltip": "Open another fleet dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["shikanime"]
+    },
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Cluster",
+      "tooltip": "Open a Kubernetes, node or VictoriaMetrics dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["vm-k8s-stack"]
+    },
+    {
+      "url": "",
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Databases",
+      "tooltip": "Open the CloudNativePG dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["cloudnativepg"]
+    },
+    {
+      "url": "https://cloudnative-pg.io/documentation/current/monitoring/",
+      "asDropdown": false,
+      "icon": "doc",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Docs",
+      "tooltip": "Upstream documentation",
+      "type": "link"
+    },
+    {
+      "url": "https://github.com/shikanime-labs/manifests/tree/main/configs/cnpg",
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Manifests",
+      "tooltip": "Where this is deployed from",
+      "type": "link"
+    },
+    {
+      "url": "https://github.com/shikanime-labs/dashboards/blob/main/dashboards/cnpg.json",
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Source",
+      "tooltip": "JSON of this dashboard",
+      "type": "link"
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "Annotations \u0026 Alerts",
+        "type": "dashboard",
+        "builtIn": 1,
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "hide": 2,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "current": {
+          "selected": true,
+          "text": "VictoriaMetrics",
+          "value": "VictoriaMetrics"
+        }
+      },
+      {
+        "name": "database",
+        "type": "query",
+        "label": "Database in charts",
+        "definition": "label_values(cnpg_collector_up, cluster)",
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": true,
+        "options": [],
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": {
+          "query": "label_values(cnpg_collector_up, cluster)",
+          "refId": "StandardVariableQuery"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 1,
+      "panels": [],
+      "title": "Summary",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "description": "Databases that are not healthy right now. The table below says which ones and why.",
+      "id": 2,
+      "title": "With a problem",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "count((6 * (group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])) unless max by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery{pod=~\".+-[0-9]+\"} == 0, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))\nor\n5 * ((max by (namespace, cluster) (label_replace(cnpg_pg_replication_streaming_replicas{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 0) + 1)\nor\n4 * (max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\".+-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0.85 == 1)\nor\n3 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_collector_pg_wal_archive_status{value=\"ready\", pod=~\".+-[0-9]+\"}[15m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0 == 1)\nor\n2 * ((time() - max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))) \u003e bool 108000 == 1)\nor\n1 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_pg_replication_lag{pod=~\".+-[0-9]+\"}[5m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 60 == 1)\nor\n0 * group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d]))) \u003e 0) or vector(0)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "Databases with no working primary: the app using one cannot read or write.",
+      "id": 3,
+      "title": "Down",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "count((group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])) unless max by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery{pod=~\".+-[0-9]+\"} == 0, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))) or vector(0)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "Databases whose second copy is not connected. They work, but nothing can take over if the primary fails.",
+      "id": 4,
+      "title": "Without a standby",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "count((max by (namespace, cluster) (label_replace(cnpg_pg_replication_streaming_replicas{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 0)) or vector(0)",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "How far the most delayed second copy is behind its primary. Short peaks are normal; a minute or more means changes would be lost if the primary failed now.",
+      "id": 5,
+      "title": "Slowest standby",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max(max by (namespace, cluster) (label_replace(cnpg_pg_replication_lag{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "In sync" }
+              }
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 60 },
+              { "color": "red", "value": 600 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "Age of the last backup, for the database that has waited longest. Backups run every night at 03:00 UTC, so up to a day is normal.",
+      "id": 6,
+      "title": "Oldest last backup",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max((time() - max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 1000000000,
+                "result": { "color": "red", "index": 0, "text": "Never" },
+                "to": null
+              }
+            }
+          ],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 108000 },
+              { "color": "red", "value": 180000 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "The database whose disk is closest to full. A database stops when its disk is full: enlarge its volume in manifests before that.",
+      "id": 7,
+      "title": "Fullest disk",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "topk(1, max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\".+-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "instant": true,
+          "legendFormat": "{{cluster}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.7 },
+              { "color": "red", "value": 0.85 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 10,
+      "panels": [],
+      "title": "Databases",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
+    },
+    {
+      "type": "table",
+      "description": "One line per database, problems first. Click a name to keep only that database in the charts further down. Restore window is how far back in time you can restore.",
+      "id": 8,
+      "title": "Every database",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 24, "w": 24, "x": 0, "y": 6 },
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "show": false },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "Status" }]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (6 * (group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])) unless max by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery{pod=~\".+-[0-9]+\"} == 0, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))\nor\n5 * ((max by (namespace, cluster) (label_replace(cnpg_pg_replication_streaming_replicas{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 0) + 1)\nor\n4 * (max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\".+-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0.85 == 1)\nor\n3 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_collector_pg_wal_archive_status{value=\"ready\", pod=~\".+-[0-9]+\"}[15m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0 == 1)\nor\n2 * ((time() - max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))) \u003e bool 108000 == 1)\nor\n1 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_pg_replication_lag{pod=~\".+-[0-9]+\"}[5m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 60 == 1)\nor\n0 * group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "group by (cluster, primary) (label_replace(label_replace(kube_pod_info{pod=~\".+-[0-9]+\"} and on (namespace, pod) (cnpg_pg_replication_in_recovery == 0), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"), \"primary\", \"$1\", \"node\", \"(.+)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "group by (cluster, standby) (label_replace(label_replace(kube_pod_info{pod=~\".+-[0-9]+\"} and on (namespace, pod) (cnpg_pg_replication_in_recovery == 1), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"), \"standby\", \"$1\", \"node\", \"(.+)\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (label_replace(cnpg_pg_replication_lag{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) ((time() - (max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e 0)))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "E"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (time() - (max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_first_recoverability_point{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e 0))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "F"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\".+-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "G"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (sum by (namespace, cluster, pod) (label_replace(cnpg_pg_database_size_bytes{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "H"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (sum by (namespace, cluster) (label_replace(cnpg_backends_total{pod=~\".+-[0-9]+\"} and on (namespace, pod) (cnpg_pg_replication_in_recovery == 0), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) / max by (namespace, cluster) (label_replace(cnpg_pg_settings_setting{name=\"max_connections\", pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "I"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": { "byField": "cluster", "mode": "outerTabular" }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time #A": true,
+              "Time #B": true,
+              "Time #C": true,
+              "Time #D": true,
+              "Time #E": true,
+              "Time #F": true,
+              "Time #G": true,
+              "Time #H": true,
+              "Time #I": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Value #B": true,
+              "Value #C": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9,
+              "cluster": 0,
+              "primary": 2,
+              "standby": 3
+            },
+            "renameByName": {
+              "Value #A": "Status",
+              "Value #D": "Standby behind by",
+              "Value #E": "Last backup",
+              "Value #F": "Restore window",
+              "Value #G": "Disk used",
+              "Value #H": "Data size",
+              "Value #I": "Connections used",
+              "cluster": "Database",
+              "primary": "Primary on",
+              "standby": "Standby on"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": { "type": "auto" },
+            "inspect": false
+          },
+          "mappings": [],
+          "noValue": "–",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "text", "value": null }]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Database" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "/d/cloudnative-pg?var-database=${__value.text}\u0026${__url_time_range}",
+                    "title": "Show only ${__value.text}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Status" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "color": "green", "index": 0, "text": "Healthy" },
+                      "1": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Standby behind"
+                      },
+                      "2": {
+                        "color": "yellow",
+                        "index": 2,
+                        "text": "Backup late"
+                      },
+                      "3": {
+                        "color": "orange",
+                        "index": 3,
+                        "text": "Uploads stuck"
+                      },
+                      "4": {
+                        "color": "orange",
+                        "index": 4,
+                        "text": "Disk almost full"
+                      },
+                      "5": {
+                        "color": "orange",
+                        "index": 5,
+                        "text": "No standby"
+                      },
+                      "6": { "color": "red", "index": 6, "text": "Down" }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.width", "value": 150 }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Standby behind by" },
+            "properties": [
+              { "id": "unit", "value": "s" },
+              { "id": "decimals", "value": 0 },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 60 },
+                    { "color": "red", "value": 600 }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "color": "green", "index": 0, "text": "In sync" }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Last backup" },
+            "properties": [
+              { "id": "unit", "value": "s" },
+              { "id": "decimals", "value": 0 },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 108000 },
+                    { "color": "red", "value": 180000 }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Restore window" },
+            "properties": [
+              { "id": "unit", "value": "s" },
+              { "id": "decimals", "value": 0 }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Disk used" },
+            "properties": [
+              { "id": "unit", "value": "percentunit" },
+              { "id": "decimals", "value": 0 },
+              { "id": "min", "value": 0 },
+              { "id": "max", "value": 1 },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "color"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 0.7 },
+                    { "color": "red", "value": 0.85 }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Data size" },
+            "properties": [
+              { "id": "unit", "value": "bytes" },
+              { "id": "decimals", "value": 0 }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Connections used" },
+            "properties": [
+              { "id": "unit", "value": "percentunit" },
+              { "id": "decimals", "value": 0 },
+              { "id": "min", "value": 0 },
+              { "id": "max", "value": 1 },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 0.7 },
+                    { "color": "red", "value": 0.9 }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "state-timeline",
+      "description": "The same status as in the table, over the chosen time range. A short orange or red mark is a restart or a switch to the other copy, such as when a node is updated. Hover over it for the reason.",
+      "id": 9,
+      "title": "Health over time",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 18, "w": 24, "x": 0, "y": 30 },
+      "options": {
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "never",
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (6 * (group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])) unless max by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery{pod=~\".+-[0-9]+\"} == 0, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))\nor\n5 * ((max by (namespace, cluster) (label_replace(cnpg_pg_replication_streaming_replicas{pod=~\".+-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 0) + 1)\nor\n4 * (max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\".+-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0.85 == 1)\nor\n3 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_collector_pg_wal_archive_status{value=\"ready\", pod=~\".+-[0-9]+\"}[15m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 0 == 1)\nor\n2 * ((time() - max by (namespace, cluster) (label_replace(last_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~\".+-[0-9]+\"}[1d]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))) \u003e bool 108000 == 1)\nor\n1 * (max by (namespace, cluster) (label_replace(min_over_time(cnpg_pg_replication_lag{pod=~\".+-[0-9]+\"}[5m]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) \u003e bool 60 == 1)\nor\n0 * group by (namespace, cluster) (last_over_time(cnpg_collector_up[1d])))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 80, "lineWidth": 0, "spanNulls": false },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "Healthy" },
+                "1": {
+                  "color": "yellow",
+                  "index": 1,
+                  "text": "Standby behind"
+                },
+                "2": { "color": "yellow", "index": 2, "text": "Backup late" },
+                "3": { "color": "orange", "index": 3, "text": "Uploads stuck" },
+                "4": {
+                  "color": "orange",
+                  "index": 4,
+                  "text": "Disk almost full"
+                },
+                "5": { "color": "orange", "index": 5, "text": "No standby" },
+                "6": { "color": "red", "index": 6, "text": "Down" }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "text", "value": null }]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 11,
+      "panels": [],
+      "title": "Standbys and backups",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 }
+    },
+    {
+      "type": "timeseries",
+      "description": "How far each second copy is behind its primary. Lines that stay up need a look; short peaks follow heavy writing or a restart.",
+      "id": 12,
+      "title": "Standby delay",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 49 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (label_replace(cnpg_pg_replication_lag{pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Files of recent changes not yet copied to the backup bucket. A line that keeps climbing means uploads fail, and the disk of that database fills up.",
+      "id": 13,
+      "title": "Change files waiting for upload",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 49 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (label_replace(cnpg_collector_pg_wal_archive_status{value=\"ready\", pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 14,
+      "panels": [],
+      "title": "Disk",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 57 }
+    },
+    {
+      "type": "timeseries",
+      "description": "Share of its disk that each database uses, on the fuller of its two copies.",
+      "id": 15,
+      "title": "Disk used",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 58 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (label_replace((label_replace(kubelet_volume_stats_used_bytes{persistentvolumeclaim=~\"($database)-[0-9]+\"} / kubelet_volume_stats_capacity_bytes, \"pod\", \"$1\", \"persistentvolumeclaim\", \"(.+)\") and on (namespace, pod) last_over_time(cnpg_collector_up{cluster=~\"$database\"}[1d])), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Size of the data itself. Disk use is higher, because it also holds recent changes.",
+      "id": 16,
+      "title": "Data size",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 58 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (max by (namespace, cluster) (sum by (namespace, cluster, pod) (label_replace(cnpg_pg_database_size_bytes{pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 17,
+      "panels": [],
+      "title": "Activity",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 66 }
+    },
+    {
+      "type": "timeseries",
+      "description": "How busy each database is.",
+      "id": 18,
+      "title": "Transactions per second",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 67 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (sum by (namespace, cluster) (label_replace(rate(cnpg_pg_stat_database_xact_commit{pod=~\"($database)-[0-9]+\"}[$__rate_interval]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "description": "Open connections as a share of the most the database allows. Apps are refused new ones at 100%.",
+      "id": 19,
+      "title": "Connections used",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 67 },
+      "options": {
+        "legend": {
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (cluster) (sum by (namespace, cluster) (label_replace(cnpg_backends_total{pod=~\"($database)-[0-9]+\"} and on (namespace, pod) (cnpg_pg_replication_in_recovery == 0), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) / max by (namespace, cluster) (label_replace(cnpg_pg_settings_setting{name=\"max_connections\", pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "legendFormat": "{{cluster}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": true,
+      "id": 20,
+      "title": "Troubleshooting",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 75 },
+      "panels": [
+        {
+          "type": "timeseries",
+          "description": "Processor cores used by each copy.",
+          "id": 21,
+          "title": "Processor use",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 76 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{container=\"postgres\", pod=~\"($database)-[0-9]+\"}[$__rate_interval]) and on (namespace, pod) cnpg_collector_up)",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "description": "Memory used by each copy, without the backup helper beside it.",
+          "id": 22,
+          "title": "Memory use",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 76 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "sum by (pod) (container_memory_working_set_bytes{container=\"postgres\", pod=~\"($database)-[0-9]+\"} and on (namespace, pod) cnpg_collector_up)",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "description": "Age of the oldest transaction still open. One that stays open for minutes blocks cleaning, and often other queries.",
+          "id": 23,
+          "title": "Longest open transaction",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 84 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "max by (cluster) (label_replace(cnpg_backends_max_tx_duration_seconds{pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+              "legendFormat": "{{cluster}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "description": "Queries held up by another one. Should be back to 0 within seconds.",
+          "id": 24,
+          "title": "Queries waiting for a lock",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 84 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "max by (cluster) (label_replace(cnpg_backends_waiting_total{pod=~\"($database)-[0-9]+\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+              "legendFormat": "{{cluster}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "decimals": 0,
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "description": "Share of reads answered from memory instead of disk. Below 90% for long, the database needs more memory.",
+          "id": 25,
+          "title": "Data read from memory",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 92 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Mean",
+              "sortDesc": false
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "sum by (cluster) (label_replace(rate(cnpg_pg_stat_database_blks_hit{pod=~\"($database)-[0-9]+\"}[$__rate_interval]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) / (sum by (cluster) (label_replace(rate(cnpg_pg_stat_database_blks_hit{pod=~\"($database)-[0-9]+\"}[$__rate_interval]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) + sum by (cluster) (label_replace(rate(cnpg_pg_stat_database_blks_read{pod=~\"($database)-[0-9]+\"}[$__rate_interval]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+              "legendFormat": "{{cluster}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "mappings": [],
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "type": "timeseries",
+          "description": "Data written to disk because a query did not fit in memory. A constant high rate points at a slow query.",
+          "id": 26,
+          "title": "Temporary files written",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 92 },
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "${datasource}" },
+              "expr": "sum by (cluster) (label_replace(rate(cnpg_pg_stat_database_temp_bytes{pod=~\"($database)-[0-9]+\"}[$__rate_interval]), \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+              "legendFormat": "{{cluster}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": { "type": "linear" },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": { "group": "A", "mode": "none" },
+                "thresholdsStyle": { "mode": "dashed" }
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "green", "value": null },
+                  { "color": "red", "value": 75 }
+                ]
+              },
+              "unit": "Bps"
+            },
+            "overrides": []
+          }
+        }
+      ]
+    }
+  ]
+}
