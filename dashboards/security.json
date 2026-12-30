@@ -325,7 +325,8 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "red", "value": null },
+              { "color": "transparent", "value": null },
+              { "color": "red", "value": 0 },
               { "color": "orange", "value": 10 },
               { "color": "green", "value": 50 }
             ]
