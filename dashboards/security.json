@@ -134,15 +134,15 @@
     },
     {
       "type": "stat",
-      "description": "Certificates whose Ready condition is False right now. Red when nonzero: the named certificates are listed in the Certificates row and are not being issued or renewed.",
+      "description": "Certificates that cert-manager could not issue or renew. The Certificates row names them.",
       "id": 1,
-      "title": "Unhealthy certs",
+      "title": "Certificates failing",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "gridPos": { "h": 4, "w": 5, "x": 0, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -151,7 +151,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -166,6 +166,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -180,61 +188,15 @@
     },
     {
       "type": "stat",
-      "description": "Certificates expiring within 90 days. Informational: renewal is automated, act only when the days-to-expiry bars in the Certificates row drop under 30.",
-      "id": 2,
-      "title": "Certs under 90 d",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(certmanager_certificate_expiration_timestamp_seconds \u003c time() + 90*86400) or vector(0)",
-          "instant": true,
-          "legendFormat": "certs \u003c 90d",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 1 }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "description": "Days until the next certificate expires. Red under 7 days, orange under 30: cert-manager renewal should have acted already, check the certificate named in the bars below.",
+      "description": "The certificate that expires first, and in how many days. They renew by themselves, so a red value means that renewal is failing or very close.",
       "id": 5,
-      "title": "Next cert expiry",
+      "title": "First to expire",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "gridPos": { "h": 4, "w": 5, "x": 5, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -243,21 +205,22 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
+        "textMode": "value_and_name",
+        "wideLayout": false
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "min(certmanager_certificate_expiration_timestamp_seconds - time()) / 86400",
+          "expr": "label_replace(bottomk(1, (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
           "instant": true,
-          "legendFormat": "min cert days",
+          "legendFormat": "{{certificate}}",
           "range": false,
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -273,15 +236,15 @@
     },
     {
       "type": "stat",
-      "description": "Gatekeeper admission requests denied or errored per second. The deny verdict has never fired on this fleet, so the healthy value can be 0; a sustained nonzero rate means policy is rejecting or failing admissions.",
+      "description": "Objects per second that the cluster policies refused or failed to check. Above zero, something cannot be deployed.",
       "id": 3,
-      "title": "Admission denials",
+      "title": "Objects refused",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "gridPos": { "h": 4, "w": 5, "x": 10, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -290,7 +253,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -305,6 +268,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -319,15 +290,15 @@
     },
     {
       "type": "stat",
-      "description": "Share of Authelia authentications that completed a second factor over the window. Low values mean most logins are single-factor; 0 with active first-factor traffic means the second factor is bypassed or broken.",
+      "description": "Share of sign-ins in the chosen period that used a second factor, such as a code.",
       "id": 4,
-      "title": "Second factor",
+      "title": "Second factor used",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "gridPos": { "h": 4, "w": 5, "x": 15, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -336,13 +307,13 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "(100 * sum(rate(authelia_authn_second_factor[$__rate_interval])) / clamp_min(sum(rate(authelia_authn[$__rate_interval])), 1e-9)) or vector(0)",
+          "expr": "100 * sum(increase(authelia_authn_second_factor[$__range])) / (sum(increase(authelia_authn[$__range])) \u003e 0)",
           "instant": true,
           "legendFormat": "MFA share",
           "range": false,
@@ -351,6 +322,7 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "noValue": "No sign-ins",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -366,15 +338,15 @@
     },
     {
       "type": "stat",
-      "description": "API requests the authorizer denied per second. Sustained nonzero rates mean something is repeatedly asking for access it does not have; pair with the allowed/denied trend in the Identity row.",
+      "description": "Requests per second to Kubernetes refused for lack of rights.",
       "id": 8,
-      "title": "API denials",
+      "title": "Access refused",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -383,7 +355,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -398,6 +370,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -419,76 +399,56 @@
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
     },
     {
-      "type": "timeseries",
-      "description": "Days until certificate expiry across the whole set, minimum to maximum. Sawtooth resets are healthy renewals; a minimum line that keeps falling without resetting is a certificate heading for expiry.",
+      "type": "bargauge",
+      "description": "Days left for the ten certificates that expire first.",
       "id": 9,
-      "title": "Time to expiry",
+      "title": "Certificates expiring first",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 6 },
       "options": {
+        "displayMode": "basic",
         "legend": {
-          "calcs": ["lastNotNull", "mean", "max"],
-          "displayMode": "table",
+          "calcs": [],
+          "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
-        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "(min(certmanager_certificate_expiration_timestamp_seconds) - time()) / 86400",
-          "legendFormat": "min",
+          "expr": "label_replace(bottomk(10, (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
+          "instant": true,
+          "legendFormat": "{{certificate}}",
+          "range": false,
           "refId": "A"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "(quantile(0.25, certmanager_certificate_expiration_timestamp_seconds) - time()) / 86400",
-          "legendFormat": "p25",
-          "refId": "B"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "(avg(certmanager_certificate_expiration_timestamp_seconds) - time()) / 86400",
-          "legendFormat": "avg",
-          "refId": "C"
-        },
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "(max(certmanager_certificate_expiration_timestamp_seconds) - time()) / 86400",
-          "legendFormat": "max",
-          "refId": "D"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisSoftMin": 0,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": { "type": "linear" },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": { "group": "A", "mode": "none" },
-            "thresholdsStyle": { "mode": "off" }
-          },
+          "decimals": 0,
+          "max": 90,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
-            "steps": [{ "color": "green", "value": null }]
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 7 },
+              { "color": "green", "value": 14 }
+            ]
           },
           "unit": "d"
         },
@@ -501,7 +461,7 @@
       "id": 10,
       "title": "Certificates not ready",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 6 },
       "options": {
         "displayMode": "gradient",
         "legend": {
@@ -539,6 +499,7 @@
           "decimals": 0,
           "max": 1,
           "min": 0,
+          "noValue": "None",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -557,7 +518,7 @@
       "id": 15,
       "panels": [],
       "title": "Policy enforcement",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 }
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 }
     },
     {
       "type": "timeseries",
@@ -565,13 +526,15 @@
       "id": 11,
       "title": "Admission verdicts",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -608,7 +571,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -636,26 +599,28 @@
       "id": 12,
       "title": "Loaded policies",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "sum(gatekeeper_constraint_templates{job=~\"gatekeeper-system/gatekeeper\"})",
+          "expr": "max(gatekeeper_constraint_templates{job=~\"gatekeeper-system/gatekeeper\"})",
           "legendFormat": "constraint templates",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "sum(gatekeeper_mutators{job=~\"gatekeeper-system/gatekeeper\"})",
+          "expr": "max(gatekeeper_mutators{job=~\"gatekeeper-system/gatekeeper\"})",
           "legendFormat": "mutators",
           "refId": "B"
         }
@@ -673,7 +638,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -701,35 +666,37 @@
       "id": 16,
       "panels": [],
       "title": "Identity and access",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 }
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 }
     },
     {
       "type": "timeseries",
-      "description": "Authelia authentications per second, first factor versus completed second factor. The gap between the lines is single-factor logins; a second-factor line flat at 0 while first-factor climbs means MFA is bypassed or broken.",
+      "description": "Sign-ins through Authelia: with a password, and those that also used a second factor such as a code. If the second line stays at 0 while the first climbs, the second factor is skipped or broken.",
       "id": 13,
-      "title": "Authentications",
+      "title": "Sign-ins",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 24 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 26 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "sum(rate(authelia_authn[$__rate_interval])) or vector(0)",
-          "legendFormat": "1st factor",
+          "expr": "sum(increase(authelia_authn[$__rate_interval])) or vector(0)",
+          "legendFormat": "Password",
           "refId": "A"
         },
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "sum(rate(authelia_authn_second_factor[$__rate_interval])) or vector(0)",
-          "legendFormat": "2nd factor (MFA)",
+          "expr": "sum(increase(authelia_authn_second_factor[$__rate_interval])) or vector(0)",
+          "legendFormat": "Second factor",
           "refId": "B"
         }
       ],
@@ -746,7 +713,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -759,11 +726,12 @@
             "stacking": { "group": "A", "mode": "none" },
             "thresholdsStyle": { "mode": "off" }
           },
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "green", "value": null }]
           },
-          "unit": "ops"
+          "unit": "short"
         },
         "overrides": []
       }
@@ -774,13 +742,15 @@
       "id": 14,
       "title": "Authorization decisions",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 24 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 26 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -811,66 +781,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": { "type": "linear" },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": { "group": "A", "mode": "none" },
-            "thresholdsStyle": { "mode": "off" }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [{ "color": "green", "value": null }]
-          },
-          "unit": "ops"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "timeseries",
-      "description": "Kube API server audit events per second. Flat at 0 during active traffic means the audit pipeline is emitting nothing; treat a silent audit stream as a control failure, not quiet.",
-      "id": 17,
-      "title": "API audit events",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 24 },
-      "options": {
-        "legend": {
-          "calcs": ["lastNotNull", "mean", "max"],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "sum(rate(apiserver_audit_event_total{job=\"apiserver\"}[$__rate_interval]))",
-          "legendFormat": "audit events/s",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisSoftMin": 0,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,

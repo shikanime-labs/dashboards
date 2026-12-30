@@ -154,15 +154,15 @@
     },
     {
       "type": "stat",
-      "description": "Kustomizations and HelmReleases whose Ready condition is not True, including ones with no status yet. They are listed in the Reconcilers table.",
+      "description": "Kustomizations and HelmReleases that Flux could not apply. They come first in the Deployments table.",
       "id": 2,
-      "title": "Reconcilers not ready",
+      "title": "Deployments not ready",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -171,7 +171,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -186,6 +186,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -206,9 +214,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -217,7 +225,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -232,6 +240,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -246,15 +262,15 @@
     },
     {
       "type": "stat",
-      "description": "Flux objects with spec.suspend set. Reconciliation is paused for them until the suspend is lifted.",
+      "description": "Objects that Flux leaves alone until someone resumes them. Changes merged in Git do not reach them.",
       "id": 4,
-      "title": "Suspended objects",
+      "title": "Suspended",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -263,7 +279,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -278,11 +294,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": null },
-              { "color": "red", "value": 1 }
+              { "color": "yellow", "value": 1 }
             ]
           },
           "unit": "none"
@@ -298,9 +322,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -309,7 +333,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -324,6 +348,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -341,25 +373,25 @@
       "collapsed": false,
       "id": 6,
       "panels": [],
-      "title": "Reconcilers",
+      "title": "Deployments",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
     },
     {
       "type": "table",
-      "description": "Every Kustomization and HelmRelease with its readiness, suspension state and last applied revision. Ready is the Ready condition; blank means no status yet.",
+      "description": "Everything Flux deploys, problems first, with the version in place. Not ready means the last change was not applied: open the object in Kubernetes to read why.",
       "id": 7,
-      "title": "Reconcilers",
+      "title": "Deployments",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 10, "w": 24, "x": 0, "y": 6 },
       "options": {
         "cellHeight": "sm",
         "footer": { "show": false, "showHeader": true },
-        "sortBy": [{ "desc": false, "displayName": "Namespace" }]
+        "sortBy": [{ "desc": true, "displayName": "Status" }]
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "max by (customresource_kind, exported_namespace, name, ready, suspended, revision, source_name, chart_name) (gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\"})",
+          "expr": "3 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", ready=~\"False|Unknown\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n2 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", suspended=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n1 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", ready=\"\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n0 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"Kustomization|HelmRelease\", exported_namespace=~\"$namespace\", ready=\"True\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))",
           "format": "table",
           "instant": true,
           "range": false,
@@ -373,7 +405,6 @@
             "excludeByName": {
               "__name__": true,
               "Time": true,
-              "Value": true,
               "container": true,
               "customresource_group": true,
               "customresource_version": true,
@@ -386,24 +417,18 @@
               "service": true
             },
             "indexByName": {
-              "name": 1,
-              "chart_name": 7,
+              "name": 0,
+              "version": 4,
+              "Value": 1,
               "customresource_kind": 2,
-              "exported_namespace": 0,
-              "ready": 3,
-              "revision": 5,
-              "source_name": 6,
-              "suspended": 4
+              "exported_namespace": 3
             },
             "renameByName": {
               "name": "Name",
-              "chart_name": "Chart",
+              "version": "Version",
+              "Value": "Status",
               "customresource_kind": "Kind",
-              "exported_namespace": "Namespace",
-              "ready": "Ready",
-              "revision": "Last applied revision",
-              "source_name": "Source",
-              "suspended": "Suspended"
+              "exported_namespace": "Namespace"
             }
           }
         }
@@ -427,7 +452,7 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Ready" },
+            "matcher": { "id": "byName", "options": "Status" },
             "properties": [
               {
                 "id": "mappings",
@@ -435,41 +460,27 @@
                   {
                     "type": "value",
                     "options": {
-                      "": { "color": "orange", "index": 2, "text": "unknown" },
-                      "False": { "color": "red", "index": 1, "text": "False" },
-                      "True": { "color": "green", "index": 0, "text": "True" }
+                      "0": { "color": "green", "index": 3, "text": "Ready" },
+                      "1": {
+                        "color": "transparent",
+                        "index": 2,
+                        "text": "No status"
+                      },
+                      "2": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Suspended"
+                      },
+                      "3": { "color": "red", "index": 0, "text": "Not ready" }
                     }
                   }
                 ]
               },
               {
                 "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byName", "options": "Suspended" },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "true": {
-                        "color": "orange",
-                        "index": 0,
-                        "text": "suspended"
-                      }
-                    }
-                  }
-                ]
+                "value": { "type": "color-background", "mode": "basic" }
               },
-              {
-                "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
+              { "id": "custom.align", "value": "left" }
             ]
           }
         ]
@@ -487,7 +498,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -512,7 +525,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -547,7 +560,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -572,7 +587,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -608,7 +623,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -633,7 +650,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -669,7 +686,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -694,7 +713,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -793,7 +812,7 @@
     },
     {
       "type": "table",
-      "description": "Every source and HelmChart with its readiness, suspension state and current revision.",
+      "description": "Where Flux takes its files from, problems first. No status is normal for registries that Flux reads only on demand.",
       "id": 14,
       "title": "Sources",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
@@ -801,12 +820,12 @@
       "options": {
         "cellHeight": "sm",
         "footer": { "show": false, "showHeader": true },
-        "sortBy": [{ "desc": false, "displayName": "Namespace" }]
+        "sortBy": [{ "desc": true, "displayName": "Status" }]
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "max by (customresource_kind, exported_namespace, name, ready, suspended, revision, url) (gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\"})",
+          "expr": "3 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=~\"False|Unknown\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n2 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", suspended=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n1 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=\"\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))\nor\n0 * max by (customresource_kind, exported_namespace, name, version) (label_replace(label_replace(gotk_resource_info{customresource_kind=~\"GitRepository|HelmRepository|OCIRepository|Bucket|HelmChart|ExternalArtifact\", exported_namespace=~\"$namespace\", ready=\"True\", suspended!=\"true\"}, \"version\", \"$1\", \"revision\", \"(.*)\"), \"version\", \"$1 $2\", \"revision\", \".*/([^/@]+)@sha1:(.{8}).*\"))",
           "format": "table",
           "instant": true,
           "range": false,
@@ -820,7 +839,6 @@
             "excludeByName": {
               "__name__": true,
               "Time": true,
-              "Value": true,
               "chart_name": true,
               "container": true,
               "customresource_group": true,
@@ -835,22 +853,18 @@
               "source_name": true
             },
             "indexByName": {
-              "name": 1,
-              "url": 6,
+              "name": 0,
+              "version": 4,
+              "Value": 1,
               "customresource_kind": 2,
-              "exported_namespace": 0,
-              "ready": 3,
-              "revision": 5,
-              "suspended": 4
+              "exported_namespace": 3
             },
             "renameByName": {
               "name": "Name",
-              "url": "URL",
+              "version": "Version",
+              "Value": "Status",
               "customresource_kind": "Kind",
-              "exported_namespace": "Namespace",
-              "ready": "Ready",
-              "revision": "Revision",
-              "suspended": "Suspended"
+              "exported_namespace": "Namespace"
             }
           }
         }
@@ -874,7 +888,7 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Ready" },
+            "matcher": { "id": "byName", "options": "Status" },
             "properties": [
               {
                 "id": "mappings",
@@ -882,41 +896,27 @@
                   {
                     "type": "value",
                     "options": {
-                      "": { "color": "orange", "index": 2, "text": "unknown" },
-                      "False": { "color": "red", "index": 1, "text": "False" },
-                      "True": { "color": "green", "index": 0, "text": "True" }
+                      "0": { "color": "green", "index": 3, "text": "Ready" },
+                      "1": {
+                        "color": "transparent",
+                        "index": 2,
+                        "text": "No status"
+                      },
+                      "2": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Suspended"
+                      },
+                      "3": { "color": "red", "index": 0, "text": "Not ready" }
                     }
                   }
                 ]
               },
               {
                 "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byName", "options": "Suspended" },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "true": {
-                        "color": "orange",
-                        "index": 0,
-                        "text": "suspended"
-                      }
-                    }
-                  }
-                ]
+                "value": { "type": "color-background", "mode": "basic" }
               },
-              {
-                "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
+              { "id": "custom.align", "value": "left" }
             ]
           }
         ]
@@ -934,7 +934,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -959,7 +961,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -994,7 +996,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1019,7 +1023,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -1243,7 +1247,9 @@
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1268,7 +1274,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -1304,7 +1310,9 @@
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1329,7 +1337,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -1365,7 +1373,9 @@
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1390,7 +1400,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -1427,7 +1437,9 @@
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1452,7 +1464,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -1488,7 +1500,9 @@
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1519,7 +1533,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
