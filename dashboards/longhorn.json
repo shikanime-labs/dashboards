@@ -180,9 +180,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -191,7 +191,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -206,6 +206,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -220,15 +228,15 @@
     },
     {
       "type": "stat",
-      "description": "Volumes in the faulted robustness state: too few healthy replicas, at risk of data loss. They are listed in the Volumes table.",
+      "description": "Volumes with no usable copy left: the app using one cannot read its data. See the Volumes table, then restore from a backup.",
       "id": 3,
-      "title": "Volumes faulted",
+      "title": "Volumes broken",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -237,7 +245,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -252,6 +260,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -266,15 +282,15 @@
     },
     {
       "type": "stat",
-      "description": "Volumes serving with fewer healthy replicas than requested, usually while a replica rebuilds. Degradation that persists means a replica cannot be placed.",
+      "description": "Volumes that work with fewer copies than asked, usually while one is rebuilt. If it stays, no node has room for the copy.",
       "id": 4,
-      "title": "Volumes degraded",
+      "title": "Volumes missing a copy",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -283,7 +299,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -298,6 +314,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -318,9 +342,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -329,7 +353,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -361,9 +385,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 5 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -372,7 +396,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -387,6 +411,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -407,9 +439,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 5 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -418,7 +450,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -433,6 +465,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -447,15 +487,15 @@
     },
     {
       "type": "stat",
-      "description": "Volumes whose newest backup is older than two days. With the daily recurring backup jobs this means at least one run was missed.",
+      "description": "Volumes in use whose last backup is more than two days old. Backups run daily, so at least one run was missed: look for a failed job. Volumes that nothing uses are left out, because they do not change.",
       "id": 8,
-      "title": "Stale backups",
+      "title": "Backups late",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 5 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -464,13 +504,13 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "count(((time() - (max by (volume) (longhorn_volume_last_backup_at{node=~\"$node\", volume=~\"$volume\"} \u003e 1000000000))) / 86400) \u003e 2) or vector(0)",
+          "expr": "count((((time() - (max by (volume) (longhorn_volume_last_backup_at{node=~\"$node\", volume=~\"$volume\"} \u003e 1000000000))) / 86400 \u003e 2) and on (volume) max by (volume) (longhorn_volume_robustness{state!=\"unknown\", node=~\"$node\", volume=~\"$volume\"} == 1))) or vector(0)",
           "instant": true,
           "legendFormat": "stale backups",
           "range": false,
@@ -479,6 +519,14 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -499,9 +547,9 @@
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 5 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -510,7 +558,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -740,7 +788,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -771,7 +821,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -821,7 +871,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -846,7 +898,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -984,12 +1036,24 @@
               { "id": "unit", "value": "percent" },
               { "id": "decimals", "value": 1 },
               { "id": "min", "value": 0 },
+              { "id": "max", "value": 100 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 70 },
+                    { "color": "red", "value": 85 }
+                  ]
+                }
+              },
               {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "gauge",
                   "mode": "basic",
-                  "valueDisplayMode": "text"
+                  "valueDisplayMode": "color"
                 }
               }
             ]
@@ -1019,8 +1083,9 @@
               },
               {
                 "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.align", "value": "left" }
             ]
           }
         ]
@@ -1036,15 +1101,15 @@
     },
     {
       "type": "table",
-      "description": "Every volume with its robustness, replica health, sizes and backup age. Blank backup age means the volume was never backed up.",
+      "description": "Every volume, problems first. Not in use means that no app has it open. A blank last backup means it was never backed up.",
       "id": 21,
       "title": "Volumes",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 33 },
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 33 },
       "options": {
         "cellHeight": "sm",
         "footer": { "show": false, "showHeader": true },
-        "sortBy": [{ "desc": false, "displayName": "PVC" }]
+        "sortBy": [{ "desc": true, "displayName": "Status" }]
       },
       "targets": [
         {
@@ -1065,7 +1130,7 @@
         },
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "max by (volume, robustness) (label_replace(longhorn_volume_robustness{node=~\"$node\", volume=~\"$volume\"} == 1, \"robustness\", \"$1\", \"state\", \"(.*)\"))",
+          "expr": "4 * max by (volume) (longhorn_volume_robustness{state=\"faulted\", node=~\"$node\", volume=~\"$volume\"} == 1)\nor\n3 * max by (volume) (longhorn_volume_robustness{state=\"degraded\", node=~\"$node\", volume=~\"$volume\"} == 1)\nor\n2 * ((((time() - (max by (volume) (longhorn_volume_last_backup_at{node=~\"$node\", volume=~\"$volume\"} \u003e 1000000000))) / 86400 \u003e 2) and on (volume) max by (volume) (longhorn_volume_robustness{state!=\"unknown\", node=~\"$node\", volume=~\"$volume\"} == 1)) \u003e bool 0)\nor\n1 * max by (volume) (longhorn_volume_robustness{state=\"healthy\", node=~\"$node\", volume=~\"$volume\"} == 1)\nor\n0 * max by (volume) (longhorn_volume_robustness{state=\"unknown\", node=~\"$node\", volume=~\"$volume\"} == 1)",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1113,7 +1178,6 @@
               "Time #D": true,
               "Time #E": true,
               "Time #F": true,
-              "Value #C": true,
               "job": true,
               "prometheus": true,
               "volume": true
@@ -1121,24 +1185,24 @@
             "indexByName": {
               "Value #A": 5,
               "Value #B": 6,
+              "Value #C": 1,
               "Value #D": 4,
               "Value #E": 8,
               "Value #F": 7,
-              "node": 2,
+              "node": 3,
               "pvc": 0,
-              "pvc_namespace": 1,
-              "robustness": 3
+              "pvc_namespace": 2
             },
             "renameByName": {
               "Value #A": "Capacity",
               "Value #B": "Actual size",
+              "Value #C": "Status",
               "Value #D": "Replicas not running",
               "Value #E": "Last backup (days)",
               "Value #F": "Snapshot size",
               "node": "Node",
               "pvc": "PVC",
-              "pvc_namespace": "Namespace",
-              "robustness": "Robustness"
+              "pvc_namespace": "Namespace"
             }
           }
         }
@@ -1161,45 +1225,6 @@
           }
         },
         "overrides": [
-          {
-            "matcher": { "id": "byName", "options": "Robustness" },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "degraded": {
-                        "color": "orange",
-                        "index": 1,
-                        "text": "degraded"
-                      },
-                      "faulted": {
-                        "color": "red",
-                        "index": 2,
-                        "text": "faulted"
-                      },
-                      "healthy": {
-                        "color": "green",
-                        "index": 0,
-                        "text": "healthy"
-                      },
-                      "unknown": {
-                        "color": "purple",
-                        "index": 3,
-                        "text": "unknown"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
-            ]
-          },
           {
             "matcher": { "id": "byName", "options": "Capacity" },
             "properties": [{ "id": "unit", "value": "bytes" }]
@@ -1230,6 +1255,43 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Status" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "color": "transparent",
+                        "index": 4,
+                        "text": "Not in use"
+                      },
+                      "1": { "color": "green", "index": 3, "text": "Healthy" },
+                      "2": {
+                        "color": "yellow",
+                        "index": 2,
+                        "text": "Backup late"
+                      },
+                      "3": {
+                        "color": "orange",
+                        "index": 1,
+                        "text": "Missing a copy"
+                      },
+                      "4": { "color": "red", "index": 0, "text": "Broken" }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.align", "value": "left" }
+            ]
           }
         ]
       }
@@ -1240,13 +1302,15 @@
       "id": 19,
       "title": "Volume robustness",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 43 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 47 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1356,13 +1420,15 @@
       "id": 20,
       "title": "Volume state",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 43 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 47 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1439,13 +1505,15 @@
       "id": 22,
       "title": "Rebuild progress",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 51 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 55 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1470,7 +1538,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -1486,6 +1554,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "No rebuild in this period",
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "green", "value": null }]
@@ -1501,13 +1570,15 @@
       "id": 23,
       "title": "Volume throughput",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 51 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 55 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1538,7 +1609,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -1568,13 +1639,15 @@
       "id": 24,
       "title": "Volume IOPS",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 59 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 63 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1605,7 +1678,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -1635,13 +1708,15 @@
       "id": 25,
       "title": "Volume latency",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 59 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 63 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -1672,7 +1747,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -1702,7 +1777,7 @@
       "id": 26,
       "panels": [],
       "title": "Backups",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 67 }
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 71 }
     },
     {
       "type": "stat",
@@ -1710,7 +1785,7 @@
       "id": 27,
       "title": "Backed-up volumes",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 68 },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 72 },
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1753,7 +1828,7 @@
       "id": 28,
       "title": "Backups stored",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 68 },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 72 },
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1796,7 +1871,7 @@
       "id": 29,
       "title": "Backups in error",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 68 },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 72 },
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1842,7 +1917,7 @@
       "id": 30,
       "title": "Backup data uploaded",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 68 },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 72 },
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -1885,7 +1960,7 @@
       "id": 31,
       "title": "Stalest backups",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 72 },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 76 },
       "options": {
         "displayMode": "gradient",
         "legend": {
@@ -1949,7 +2024,7 @@
       "collapsed": true,
       "id": 32,
       "title": "Runtime",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 82 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 86 },
       "panels": [
         {
           "type": "timeseries",
@@ -1957,13 +2032,15 @@
           "id": 33,
           "title": "Manager CPU",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 83 },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 87 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -1988,7 +2065,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2019,13 +2096,15 @@
           "id": 34,
           "title": "Manager memory",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 83 },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 87 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2050,7 +2129,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2080,13 +2159,15 @@
           "id": 35,
           "title": "Instance manager CPU",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 91 },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 95 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2111,7 +2192,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2142,13 +2223,15 @@
           "id": 36,
           "title": "Instance manager memory",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 91 },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 95 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2173,7 +2256,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2203,13 +2286,15 @@
           "id": 38,
           "title": "Kubernetes API requests",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 8, "x": 0, "y": 99 },
+          "gridPos": { "h": 8, "w": 8, "x": 0, "y": 103 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2234,7 +2319,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2264,13 +2349,15 @@
           "id": 37,
           "title": "Kubernetes API p99",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 8, "x": 8, "y": 99 },
+          "gridPos": { "h": 8, "w": 8, "x": 8, "y": 103 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2297,7 +2384,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
@@ -2325,13 +2412,15 @@
           "id": 39,
           "title": "Work queue depth",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "gridPos": { "h": 8, "w": 8, "x": 16, "y": 99 },
+          "gridPos": { "h": 8, "w": 8, "x": 16, "y": 103 },
           "options": {
             "legend": {
               "calcs": ["lastNotNull", "mean", "max"],
               "displayMode": "table",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": true,
+              "sortBy": "Max",
+              "sortDesc": true
             },
             "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
           },
@@ -2356,7 +2445,7 @@
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
-                "fillOpacity": 10,
+                "fillOpacity": 0,
                 "gradientMode": "none",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,

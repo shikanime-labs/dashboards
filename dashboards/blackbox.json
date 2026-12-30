@@ -154,15 +154,15 @@
     },
     {
       "type": "stat",
-      "description": "Average uptime across active targets over 30 days. Below 99 means the fleet as a whole misses the objective.",
+      "description": "Share of the last 30 days during which the addresses answered, on average.",
       "id": 11,
-      "title": "Availability (30d)",
+      "title": "Working time (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -171,7 +171,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -203,15 +203,15 @@
     },
     {
       "type": "stat",
-      "description": "Active targets below the 99% 30-day objective. Anything above zero is the work list for the week.",
+      "description": "Addresses that answered less than 99% of the last 30 days, which is over 7 hours without an answer. The table below lists them.",
       "id": 12,
-      "title": "SLO misses (30d)",
+      "title": "Unreliable (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -220,7 +220,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -236,7 +236,14 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -252,15 +259,15 @@
     },
     {
       "type": "stat",
-      "description": "Endpoints currently failing their probe. This is the incident check: red here means something needs a human now.",
+      "description": "Addresses whose last check failed. Look at the app behind them first.",
       "id": 43,
-      "title": "Targets down now",
+      "title": "Not answering now",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -269,7 +276,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -285,7 +292,14 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -300,15 +314,15 @@
     },
     {
       "type": "stat",
-      "description": "Fleet p95 probe duration over 10 minutes. The SLOLatencyHigh alert fires above 1 second; below 100ms is healthy for public endpoints.",
+      "description": "19 checks out of 20 were faster than this in the last ten minutes.",
       "id": 13,
-      "title": "Duration p95 (10m)",
+      "title": "Response time p95 (10m)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -317,7 +331,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -352,14 +366,14 @@
       "collapsed": false,
       "id": 2,
       "panels": [],
-      "title": "Error budget",
+      "title": "Reliability",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
     },
     {
       "type": "gauge",
-      "description": "Remaining share of the 1% error budget for the least reliable active endpoint. Red means the worst target has exhausted its budget — find it in the reliability table below.",
+      "description": "Each address may fail 1% of the time, about 7 hours a month. This is what is left for the least reliable one; at 0% it has used everything.",
       "id": 10,
-      "title": "Error budget remaining (30d)",
+      "title": "Allowed downtime left (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 6, "x": 0, "y": 6 },
       "options": {
@@ -407,9 +421,9 @@
     },
     {
       "type": "timeseries",
-      "description": "Error-budget burn for the worst endpoint. A burn rate of 1 spends the 30-day budget exactly; the multiwindow alert fires on fast-and-slow pairs above 14.4 and 6. Sustained values above 1 deserve investigation before they page.",
+      "description": "How fast the allowed downtime is being used, over one hour and over six. At 1 it lasts exactly a month; above 6 something is failing now.",
       "id": 14,
-      "title": "Burn rate",
+      "title": "Pace of downtime",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 18, "x": 6, "y": 6 },
       "options": {
@@ -417,7 +431,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -454,7 +470,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -475,9 +491,9 @@
     },
     {
       "type": "timeseries",
-      "description": "Five-minute and one-hour rolling availability for the selected target set. A target linked to an outage shows a dip here before the 30-day average moves.",
+      "description": "Share of checks that answered, over five minutes and over an hour. The dashed line is the goal.",
       "id": 15,
-      "title": "Availability vs objective",
+      "title": "Working time and 99% goal",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
       "options": {
@@ -485,7 +501,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -522,7 +540,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -622,9 +640,9 @@
     },
     {
       "type": "table",
-      "description": "Active targets whose 30-day availability is below the 99% objective, with current probe state and estimated unavailable hours over the window. Empty means the whole selection meets the objective. Read it as the backlog of unreliable endpoints.",
+      "description": "Addresses that answered less than 99% of the last 30 days, worst first. Empty means that all are fine.",
       "id": 32,
-      "title": "Targets below 99% (30d)",
+      "title": "Unreliable addresses (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 10, "w": 12, "x": 12, "y": 23 },
       "options": {
@@ -702,6 +720,7 @@
             "inspect": false
           },
           "mappings": [],
+          "noValue": "None",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -732,8 +751,9 @@
               },
               {
                 "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.align", "value": "left" }
             ]
           },
           {
@@ -802,14 +822,14 @@
       "collapsed": false,
       "id": 4,
       "panels": [],
-      "title": "Latency",
+      "title": "Response time",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 33 }
     },
     {
       "type": "timeseries",
-      "description": "Fleet-wide p50, p95 and p99 probe duration. A rising p99 with flat p50 means one endpoint is slow — check the reliability table; both rising means network-wide degradation.",
+      "description": "Median (p50), 19 out of 20 (p95) and 99 out of 100 (p99). If only p99 rises, one address is slow; if all rise, the network is.",
       "id": 41,
-      "title": "Probe duration quantiles",
+      "title": "Response time",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 34 },
       "options": {
@@ -817,7 +837,9 @@
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -863,7 +885,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,

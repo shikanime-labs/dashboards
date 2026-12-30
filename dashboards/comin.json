@@ -134,15 +134,15 @@
     },
     {
       "type": "stat",
-      "description": "Hosts whose comin exporter is currently scraped. Red means a host stopped exposing metrics — expect one series per fleet host once the machines relabel lands; until then the merged series reports a single count.",
+      "description": "Machines whose deployment status cannot be read: switched off, or the exporter is down.",
       "id": 2,
-      "title": "Hosts reporting",
+      "title": "Machines not reporting",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -151,14 +151,14 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "count(up{job=\"comin\"} == 1) or vector(0)",
+          "expr": "count(up{job=\"comin\"} == 0) or vector(0)",
           "instant": true,
           "legendFormat": "",
           "range": false,
@@ -168,12 +168,19 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": null,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
             ]
           },
           "unit": "short"
@@ -183,15 +190,15 @@
     },
     {
       "type": "stat",
-      "description": "Hosts whose most recent deployment attempt ended in a failed state. Red means at least one host is running an older generation than its remote HEAD — check the build or eval failure on that host before pushing further changes.",
+      "description": "Machines whose last deployment failed. They still run the version before: read the comin log on that machine.",
       "id": 3,
-      "title": "Deploy failures",
+      "title": "Deployments failed",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -200,7 +207,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -217,7 +224,14 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": null,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -232,15 +246,15 @@
     },
     {
       "type": "stat",
-      "description": "Hosts currently failing to fetch at least one remote (github or forgejo). Red means deployments are stuck on stale commits — check the host's network or the remote's availability.",
+      "description": "Machine and source pairs that cannot be read now. The machine keeps its version until the source is back.",
       "id": 4,
-      "title": "Fetch failures",
+      "title": "Fetches failed",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -249,7 +263,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -266,7 +280,14 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": null,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -281,15 +302,15 @@
     },
     {
       "type": "stat",
-      "description": "Hosts running a generation that requires a reboot to activate (kernel or initrd change). Yellow is expected after fleet-wide bumps; clear it by rebooting the hosts.",
+      "description": "Machines that run an older kernel than the one deployed. Restart them when it suits.",
       "id": 5,
-      "title": "Reboot required",
+      "title": "Reboot needed",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "options": {
-        "colorMode": "value",
+        "colorMode": "background_solid",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -298,7 +319,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "targets": [
@@ -315,7 +336,14 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
-          "mappings": null,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -331,24 +359,198 @@
     {
       "type": "row",
       "collapsed": false,
-      "id": 6,
+      "id": 9,
       "panels": [],
-      "title": "Deployments",
+      "title": "Machines",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
     },
     {
-      "type": "timeseries",
-      "description": "Host counts by outcome of their current deployment, filtered to commits seen in the last hour so finished deployments age out instead of accumulating. done tracks clean rollouts; a rising failed line means pushed generations are not activating.",
-      "id": 7,
-      "title": "Deployment outcomes (last hour)",
+      "type": "table",
+      "description": "One line per machine, failed deployments first. Version is the start of the commit that it last tried.",
+      "id": 10,
+      "title": "Every machine",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 6 },
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "show": false, "showHeader": true },
+        "sortBy": [{ "desc": true, "displayName": "Last deployment" }]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (instance) (comin_last_deployment_failed)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "group by (instance, version) (label_replace(comin_deployment_info, \"version\", \"$1\", \"commit_id\", \"(.{8}).*\"))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (instance) (comin_last_fetch_failed)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "expr": "max by (instance) (comin_need_to_reboot)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "D"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": { "byField": "instance", "mode": "outerTabular" }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Value #B": true
+            },
+            "indexByName": {
+              "version": 2,
+              "Value #A": 1,
+              "Value #C": 3,
+              "Value #D": 4,
+              "instance": 0
+            },
+            "renameByName": {
+              "version": "Version",
+              "Value #A": "Last deployment",
+              "Value #C": "Fetching",
+              "Value #D": "Reboot",
+              "instance": "Machine"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": {
+            "align": "auto",
+            "cellOptions": { "type": "auto" },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Last deployment" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "color": "green", "index": 0, "text": "Worked" },
+                      "1": { "color": "red", "index": 1, "text": "Failed" }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.align", "value": "left" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Fetching" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "color": "green", "index": 0, "text": "Working" },
+                      "1": { "color": "red", "index": 1, "text": "Failing" }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "custom.align", "value": "left" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Reboot" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "Not needed"
+                      },
+                      "1": { "color": "yellow", "index": 1, "text": "Needed" }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "custom.align", "value": "left" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 6,
+      "panels": [],
+      "title": "Deployments",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 17 }
+    },
+    {
+      "type": "timeseries",
+      "description": "Number of machines by the result of their last deployment.",
+      "id": 7,
+      "title": "Deployment outcomes",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -356,7 +558,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "count by (status)(comin_deployment_info and on(instance, commit_id) (time() - timestamp(comin_deployment_info) \u003c 3600))",
+          "expr": "count by (status) (comin_deployment_info)",
           "instant": false,
           "legendFormat": "{{status}}",
           "range": true,
@@ -376,7 +578,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -403,15 +605,17 @@
       "type": "timeseries",
       "description": "Host count failing each named remote over time. A sustained line means that remote is unreachable from the fleet, not a single flaky host.",
       "id": 8,
-      "title": "Fetch failures by remote",
+      "title": "Failed fetches by source",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
       "options": {
         "legend": {
           "calcs": ["lastNotNull", "mean", "max"],
           "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -419,7 +623,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "editorMode": "code",
-          "expr": "count by (remote_name)(comin_last_fetch_failed == 1) or vector(0)",
+          "expr": "sum by (remote_name) (comin_last_fetch_failed)",
           "instant": false,
           "legendFormat": "{{remote_name}}",
           "range": true,
@@ -439,7 +643,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
@@ -456,131 +660,6 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [{ "color": "green", "value": null }]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "row",
-      "collapsed": false,
-      "id": 9,
-      "panels": [],
-      "title": "Hosts",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 }
-    },
-    {
-      "type": "bargauge",
-      "description": "Hours since each host completed its most recent deployment (shown in Grafana's humanized duration from seconds). Green under 48h, yellow past two days, red past a week — a host going red is falling behind the fleet and should be checked for a stuck poller or failing build.",
-      "id": 10,
-      "title": "Time since last deployment",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 15 },
-      "options": {
-        "displayMode": "gradient",
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "maxVizHeight": 300,
-        "minVizHeight": 16,
-        "minVizWidth": 8,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "time() - max by (instance)(timestamp(comin_deployment_info{status=\"done\"}))",
-          "instant": true,
-          "legendFormat": "{{instance}}",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "max": 604800,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 172800 },
-              { "color": "red", "value": 604800 }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "bargauge",
-      "description": "Current fetch success per host and remote. Green means the last fetch of that remote succeeded; red means it is failing right now. Every host should show one green bar per configured remote.",
-      "id": 11,
-      "title": "Fetch status by host and remote",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 15 },
-      "options": {
-        "displayMode": "gradient",
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "maxVizHeight": 300,
-        "minVizHeight": 16,
-        "minVizWidth": 8,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "comin_last_fetch_failed",
-          "instant": true,
-          "legendFormat": "{{instance}} {{remote_name}}",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "max": 1,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 1 }
-            ]
           },
           "unit": "short"
         },
