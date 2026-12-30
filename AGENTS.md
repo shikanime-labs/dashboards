@@ -29,11 +29,15 @@ raw Grafana JSON, importable via the Grafana UI as-is.
 
 Every dashboard follows the same layout, so that a reader knows where to look:
 
-- First row is `Summary`: stat tiles only, coloured by threshold, 4 units high
+- First row is `Summary`: stat tiles only, coloured by threshold, 4 units high.
+  A tile that counts problems reads `None` at zero
 - Topic rows follow, from what users notice to what causes it; rows of process
   or runtime detail come last and start collapsed
 - Charts are 8 units high; full-width tables, bar gauges and logs are 10. Each
-  line of panels fills the 24 columns. A one-line on/off timeline is 4
+  line of panels fills the 24 columns. A one-line on/off timeline is 4. The main
+  table of a dashboard is as high as its rows need, with problems sorted first
+- Titles and descriptions use plain words. The description says what to do when
+  the value is bad
 - Titles are sentence case and name the statistic after the measure, as in
   `Duration p95`
 - Time series draw thin linear lines, or steps for counts of whole things, with
