@@ -188,9 +188,9 @@
     },
     {
       "type": "stat",
-      "description": "The certificate that expires first, and in how many days. They renew by themselves, so a red value means that renewal is failing or very close.",
+      "description": "The certificate that renews itself next, and in how many days. Red means that it should have been renewed more than six hours ago: read the events of that certificate in Kubernetes.",
       "id": 5,
-      "title": "First to expire",
+      "title": "Next renewal",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 4, "w": 5, "x": 5, "y": 1 },
       "options": {
@@ -211,7 +211,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "label_replace(bottomk(1, (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
+          "expr": "label_replace(bottomk(1, (max by (exported_namespace, name) (certmanager_certificate_renewal_timestamp_seconds) - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
           "instant": true,
           "legendFormat": "{{certificate}}",
           "range": false,
@@ -225,8 +225,7 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "orange", "value": 7 },
-              { "color": "green", "value": 30 }
+              { "color": "green", "value": -0.25 }
             ]
           },
           "unit": "d"
@@ -400,9 +399,9 @@
     },
     {
       "type": "bargauge",
-      "description": "Days left for the ten certificates that expire first.",
+      "description": "Days until the ten next renewals. Certificates renew by themselves, well before they expire. Red means that a renewal is late.",
       "id": 9,
-      "title": "Certificates expiring first",
+      "title": "Next renewals",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "gridPos": { "h": 10, "w": 12, "x": 0, "y": 6 },
       "options": {
@@ -430,7 +429,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "expr": "label_replace(bottomk(10, (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
+          "expr": "label_replace(bottomk(10, (max by (exported_namespace, name) (certmanager_certificate_renewal_timestamp_seconds) - time()) / 86400), \"certificate\", \"$1\", \"name\", \"(.+)\")",
           "instant": true,
           "legendFormat": "{{certificate}}",
           "range": false,
@@ -446,8 +445,7 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "yellow", "value": 7 },
-              { "color": "green", "value": 14 }
+              { "color": "green", "value": -0.25 }
             ]
           },
           "unit": "d"
