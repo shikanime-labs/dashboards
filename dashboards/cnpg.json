@@ -11,7 +11,7 @@
   "description": "Postgres databases run by CloudNativePG: whether each one works, has a standby and a fresh backup, and has room on its disk.",
   "schemaVersion": 42,
   "fiscalYearStartMonth": 0,
-  "title": "Postgres databases",
+  "title": "Postgres Database",
   "timezone": "browser",
   "time": { "from": "now-24h", "to": "now" },
   "tags": ["shikanime", "cloudnativepg", "database"],
