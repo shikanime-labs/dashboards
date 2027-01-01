@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "preload": false,
   "timepicker": {},
   "editable": true,
@@ -13,9 +13,45 @@
   "fiscalYearStartMonth": 0,
   "title": "Blackbox",
   "timezone": "browser",
-  "time": { "from": "now-30d", "to": "now" },
-  "tags": ["shikanime", "blackbox", "prometheus", "uptime", "slo"],
+  "time": { "from": "now-24h", "to": "now" },
+  "tags": ["shikanime", "blackbox", "uptime", "slo"],
   "links": [
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Dashboards",
+      "tooltip": "Open another fleet dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["shikanime"]
+    },
+    {
+      "url": "",
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Cluster",
+      "tooltip": "Open a Kubernetes, node or VictoriaMetrics dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["vm-k8s-stack"]
+    },
+    {
+      "url": "",
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Databases",
+      "tooltip": "Open the CloudNativePG dashboard on the same time range",
+      "type": "dashboards",
+      "tags": ["cloudnativepg"]
+    },
     {
       "url": "https://github.com/prometheus/blackbox_exporter/blob/master/README.md",
       "asDropdown": false,
@@ -24,8 +60,8 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Blackbox exporter docs",
-      "tooltip": "",
+      "title": "Docs",
+      "tooltip": "Upstream documentation",
       "type": "link"
     },
     {
@@ -36,8 +72,8 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Blackbox manifests",
-      "tooltip": "",
+      "title": "Manifests",
+      "tooltip": "Where this is deployed from",
       "type": "link"
     },
     {
@@ -48,8 +84,8 @@
       "keepTime": false,
       "tags": [],
       "targetBlank": true,
-      "title": "Dashboard source",
-      "tooltip": "View the dashboard JSON source on GitHub",
+      "title": "Source",
+      "tooltip": "JSON of this dashboard",
       "type": "link"
     }
   ],
@@ -74,6 +110,7 @@
         "hide": 2,
         "includeAll": false,
         "label": "Datasource",
+        "multi": false,
         "options": [],
         "query": "prometheus",
         "refresh": 1,
@@ -87,18 +124,22 @@
       {
         "name": "target",
         "type": "query",
-        "allValue": ".*",
+        "label": "Target",
         "definition": "label_values(probe_success{job=\"blackbox\"}, instance)",
         "hide": 0,
         "includeAll": true,
-        "label": "Target",
+        "allValue": ".+",
         "multi": true,
         "options": [],
-        "query": "label_values(probe_success{job=\"blackbox\"}, instance)",
-        "refresh": 1,
+        "refresh": 2,
+        "regex": "",
         "sort": 1,
         "current": { "selected": true, "text": "All", "value": "$__all" },
-        "datasource": { "type": "prometheus", "uid": "${datasource}" }
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": {
+          "query": "label_values(probe_success{job=\"blackbox\"}, instance)",
+          "refId": "StandardVariableQuery"
+        }
       }
     ]
   },
@@ -106,24 +147,244 @@
     {
       "type": "row",
       "collapsed": false,
-      "id": 50,
+      "id": 1,
       "panels": [],
-      "title": "Service level",
+      "title": "Summary",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
     },
     {
-      "type": "gauge",
-      "description": "Remaining share of the 1% error budget for the least reliable active endpoint. Red means the worst target has exhausted its budget — find it in the reliability table below.",
-      "id": 10,
-      "pluginVersion": "12.4.2",
-      "title": "Error budget remaining (30d)",
+      "type": "stat",
+      "description": "Share of the last 30 days during which the addresses answered, on average.",
+      "id": 11,
+      "title": "Working time (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 5 },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "avg((avg by (instance) (avg_over_time(probe_success{job=\"blackbox\"}[30d]))) and on(instance) min by (instance) (probe_success{job=\"blackbox\"})) * 100",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 99 },
+              { "color": "green", "value": 99.9 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "Addresses that answered less than 99% of the last 30 days, which is over 7 hours without an answer. The table below lists them.",
+      "id": 12,
+      "title": "Unreliable (30d)",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "count((avg by (instance) (avg_over_time(probe_success{job=\"blackbox\"}[30d])) * 100 \u003c 99) and on(instance) min by (instance) (probe_success{job=\"blackbox\"})) or vector(0)",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.5 },
+              { "color": "red", "value": 2.5 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "Addresses whose last check failed. Look at the app behind them first.",
+      "id": 43,
+      "title": "Not answering now",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "count(probe_success{job=\"blackbox\"} == 0) or vector(0)",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "None" }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.5 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "description": "19 checks out of 20 were faster than this in the last ten minutes.",
+      "id": 13,
+      "title": "Response time p95 (10m)",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "editorMode": "code",
+          "expr": "quantile(0.95, avg_over_time(probe_duration_seconds{job=\"blackbox\"}[10m]))",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.3 },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "collapsed": false,
+      "id": 2,
+      "panels": [],
+      "title": "Reliability",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
+    },
+    {
+      "type": "gauge",
+      "description": "Each address may fail 1% of the time, about 7 hours a month. This is what is left for the least reliable one; at 0% it has used everything.",
+      "id": 10,
+      "title": "Allowed downtime left (30d)",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 6 },
       "options": {
         "minVizHeight": 75,
         "minVizWidth": 75,
         "orientation": "auto",
-        "reduceOptions": { "calcs": [], "fields": "", "values": false },
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
         "sizing": "auto",
@@ -159,156 +420,20 @@
       }
     },
     {
-      "type": "stat",
-      "description": "Average uptime across active targets over 30 days. Below 99 means the fleet as a whole misses the objective.",
-      "id": 11,
-      "pluginVersion": "12.4.2",
-      "title": "Availability (30d)",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": { "calcs": [], "fields": "", "values": false },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "avg((avg by (instance) (avg_over_time(probe_success{job=\"blackbox\"}[30d]))) and on(instance) min by (instance) (probe_success{job=\"blackbox\"})) * 100",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 99 },
-              { "color": "green", "value": 99.9 }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "description": "Active targets below the 99% 30-day objective. Anything above zero is the work list for the week.",
-      "id": 12,
-      "pluginVersion": "12.4.2",
-      "title": "SLO misses (30d)",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": { "calcs": [], "fields": "", "values": false },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "count((avg by (instance) (avg_over_time(probe_success{job=\"blackbox\"}[30d])) * 100 \u003c 99) and on(instance) min by (instance) (probe_success{job=\"blackbox\"})) or vector(0)",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.5 },
-              { "color": "red", "value": 2.5 }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      }
-    },
-    {
-      "type": "stat",
-      "description": "Endpoints currently failing their probe. This is the incident check: red here means something needs a human now.",
-      "id": 43,
-      "pluginVersion": "12.4.2",
-      "title": "Targets down now",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": { "calcs": [], "fields": "", "values": false },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "count(probe_success{job=\"blackbox\"} == 0) or vector(0)",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 0.5 }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      }
-    },
-    {
       "type": "timeseries",
-      "description": "Error-budget burn for the worst endpoint. A burn rate of 1 spends the 30-day budget exactly; the multiwindow alert fires on fast-and-slow pairs above 14.4 and 6. Sustained values above 1 deserve investigation before they page.",
+      "description": "How fast the allowed downtime is being used, over one hour and over six. At 1 it lasts exactly a month; above 6 something is failing now.",
       "id": 14,
-      "pluginVersion": "12.4.2",
-      "title": "Burn rate",
+      "title": "Pace of downtime",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 5 },
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 6 },
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -336,15 +461,17 @@
         "defaults": {
           "color": { "mode": "palette-classic" },
           "custom": {
+            "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "fontSize": 0,
-            "grid": { "mode": "off" },
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
             "lineInterpolation": "linear",
@@ -364,18 +491,19 @@
     },
     {
       "type": "timeseries",
-      "description": "Five-minute and one-hour rolling availability for the selected target set. A target linked to an outage shows a dip here before the 30-day average moves.",
+      "description": "Share of checks that answered, over five minutes and over an hour. The dashed line is the goal.",
       "id": 15,
-      "pluginVersion": "12.4.2",
-      "title": "Availability vs objective",
+      "title": "Working time and 99% goal",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -401,17 +529,29 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": { "mode": "palette-classic" },
           "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 8,
+            "fillOpacity": 0,
             "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
             "lineInterpolation": "linear",
             "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": { "type": "linear" },
             "showPoints": "never",
             "spanNulls": false,
             "stacking": { "group": "A", "mode": "none" },
-            "thresholdsStyle": { "lineWidth": 1, "mode": "dashed" }
+            "thresholdsStyle": { "mode": "dashed" }
           },
           "max": 1.001,
           "min": 0.94,
@@ -433,19 +573,18 @@
     {
       "type": "row",
       "collapsed": false,
-      "id": 51,
+      "id": 3,
       "panels": [],
       "title": "Targets",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 21 }
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 }
     },
     {
       "type": "bargauge",
       "description": "Days until TLS expiry for the ten soonest-to-expire certificates among selected targets. Red under 14 days means schedule the renewal; certificates are 90-day Let's Encrypt certs issued per app, so values cluster in renewal waves — a group at the same low value is a wave nearing renewal, not an incident.",
       "id": 44,
-      "pluginVersion": "12.4.2",
       "title": "TLS certificates expiring soonest (days)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 22 },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 23 },
       "options": {
         "displayMode": "gradient",
         "legend": {
@@ -501,12 +640,11 @@
     },
     {
       "type": "table",
-      "description": "Active targets whose 30-day availability is below the 99% objective, with current probe state and estimated unavailable hours over the window. Empty means the whole selection meets the objective. Read it as the backlog of unreliable endpoints.",
+      "description": "Addresses that answered less than 99% of the last 30 days, worst first. Empty means that all are fine.",
       "id": 32,
-      "pluginVersion": "12.4.2",
-      "title": "Reliability — targets below 99% (30d)",
+      "title": "Unreliable addresses (30d)",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 22 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 23 },
       "options": {
         "cellHeight": "sm",
         "footer": { "show": false },
@@ -582,6 +720,7 @@
             "inspect": false
           },
           "mappings": [],
+          "noValue": "None",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -612,8 +751,9 @@
               },
               {
                 "id": "custom.cellOptions",
-                "value": { "type": "color-background-solid" }
-              }
+                "value": { "type": "color-background", "mode": "basic" }
+              },
+              { "id": "custom.align", "value": "left" }
             ]
           },
           {
@@ -680,71 +820,26 @@
     {
       "type": "row",
       "collapsed": false,
-      "id": 52,
+      "id": 4,
       "panels": [],
-      "title": "Latency",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 32 }
-    },
-    {
-      "type": "stat",
-      "description": "Fleet p95 probe duration over 10 minutes. The SLOLatencyHigh alert fires above 1 second; below 100ms is healthy for public endpoints.",
-      "id": 13,
-      "pluginVersion": "12.4.2",
-      "title": "p95 duration (10m)",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": { "calcs": [], "fields": "", "values": false },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "${datasource}" },
-          "editorMode": "code",
-          "expr": "quantile(0.95, avg_over_time(probe_duration_seconds{job=\"blackbox\"}[10m]))",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.3 },
-              { "color": "red", "value": 1 }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      }
+      "title": "Response time",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 33 }
     },
     {
       "type": "timeseries",
-      "description": "Fleet-wide p50, p95 and p99 probe duration. A rising p99 with flat p50 means one endpoint is slow — check the reliability table; both rising means network-wide degradation.",
+      "description": "Median (p50), 19 out of 20 (p95) and 99 out of 100 (p99). If only p99 rises, one address is slow; if all rise, the network is.",
       "id": 41,
-      "pluginVersion": "12.4.2",
-      "title": "Fleet probe duration spread",
+      "title": "Response time",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 33 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 34 },
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": ["lastNotNull", "mean", "max"],
+          "displayMode": "table",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": { "hideZeros": false, "mode": "multi", "sort": "desc" }
       },
@@ -781,15 +876,17 @@
         "defaults": {
           "color": { "mode": "palette-classic" },
           "custom": {
+            "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMin": 0,
             "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "fontSize": 0,
-            "grid": { "mode": "off" },
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "hideFrom": { "legend": false, "tooltip": false, "viz": false },
             "insertNulls": false,
             "lineInterpolation": "linear",

@@ -20,16 +20,47 @@ raw Grafana JSON, importable via the Grafana UI as-is.
 
 - `uid`: kebab-case, stable across edits (URLs reference it)
 - `tags`: include `shikanime` plus topic-specific tags
-- `editable: true`, `graphTooltip: 1`
+- `editable: true`, `graphTooltip: 1`, `refresh: 1m`, last 24 hours
 - Datasource via a `datasource` template variable, never a hardcoded uid
 - Consumers pin a release tag in the `GrafanaDashboard` CR `spec.url`; bump the
   tag in [manifests](https://github.com/shikanime-labs/manifests) on release
+
+## Dashboard Layout
+
+Every dashboard follows the same layout, so that a reader knows where to look:
+
+- First row is `Summary`: stat tiles only, coloured by threshold, 4 units high.
+  A tile that counts problems reads `None` at zero
+- Topic rows follow, from what users notice to what causes it; rows of process
+  or runtime detail come last and start collapsed
+- Charts are 8 units high; full-width tables, bar gauges and logs are 10. Each
+  line of panels fills the 24 columns. A one-line on/off timeline is 4. The main
+  table of a dashboard is as high as its rows need, with problems sorted first
+- Titles and descriptions use plain words. The description says what to do when
+  the value is bad
+- Titles are sentence case and name the statistic after the measure, as in
+  `Duration p95`
+- Time series draw thin linear lines, or steps for counts of whole things, with
+  a table legend of last, mean and max
+- Merge dashboards that describe one topic, and add a variable to tell its parts
+  apart. Show a metric on one dashboard only
+- Leave out panels whose metric the fleet doesn't export
+
+The links are the same on every dashboard, in this order:
+
+- `Dashboards`: dropdown of the `shikanime` tag, keeping the time range
+- `Cluster`: dropdown of the `vm-k8s-stack` tag, keeping the time range
+- Databases: the dashboards tagged `cloudnativepg`, shown once one is installed
+- `Docs`, `Manifests` and `Source`: open in a new tab
 
 ## Commit Style
 
 - Plain-text capitalized title, no conventional-commit prefix
 - Body with labels: `Design:`, `Related:`, `Closes #`
 - Keep Markdown lines wrapped at 80 columns and run `nix fmt` before shipping
+- Bot PRs: the reviewer takes the lead — the bot author never acts on
+  review comments, so apply the verdict at review time (merge clean PRs,
+  fix or close broken ones) instead of commenting and waiting.
 
 ## Stack Workflow
 
